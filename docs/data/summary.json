@@ -1,0 +1,210 @@
+{
+  "updated_at": "2026-12-21 01:23:08 (UTC+8)",
+  "color_mode": "TW",
+  "stocks": [
+    {
+      "symbol": "0050.TW",
+      "name": "元大台灣50",
+      "group": "指數核心",
+      "status": "ok",
+      "last_date": "2026-12-18",
+      "last_close": 90.0,
+      "daily_chg_pct": 0.06,
+      "comparison": {
+        "6M": {
+          "days": 126,
+          "start_date": "2026-06-18",
+          "high": 116.5,
+          "low": 84.45,
+          "return_pct": -15.61,
+          "percentile": 17.3,
+          "ann_vol_pct": 40.34,
+          "mdd_pct": -27.51,
+          "from_high_pct": -22.75
+        },
+        "1Y": {
+          "days": 243,
+          "start_date": "2025-12-18",
+          "high": 116.5,
+          "low": 60.67,
+          "return_pct": 48.35,
+          "percentile": 52.5,
+          "ann_vol_pct": 35.78,
+          "mdd_pct": -27.51,
+          "from_high_pct": -22.75
+        },
+        "vol_ratio_6m_1y": 1.13,
+        "vol_status": {
+          "label": "波動穩定",
+          "tone": "neutral"
+        }
+      },
+      "badges": [
+        {
+          "text": "均線空頭",
+          "tone": "negative"
+        },
+        {
+          "text": "夏普優良 1.22",
+          "tone": "positive"
+        },
+        {
+          "text": "GBM 60日中位 +8.0%",
+          "tone": "positive"
+        }
+      ]
+    },
+    {
+      "symbol": "2330.TW",
+      "name": "台積電",
+      "group": "半導體權值",
+      "status": "ok",
+      "last_date": "2026-12-18",
+      "last_close": 2125.0,
+      "daily_chg_pct": 1.67,
+      "comparison": {
+        "6M": {
+          "days": 126,
+          "start_date": "2026-06-18",
+          "high": 2576.46,
+          "low": 1993.4,
+          "return_pct": -11.27,
+          "percentile": 22.6,
+          "ann_vol_pct": 38.84,
+          "mdd_pct": -22.63,
+          "from_high_pct": -17.52
+        },
+        "1Y": {
+          "days": 243,
+          "start_date": "2025-12-18",
+          "high": 2576.46,
+          "low": 1412.7,
+          "return_pct": 50.42,
+          "percentile": 61.2,
+          "ann_vol_pct": 36.22,
+          "mdd_pct": -22.63,
+          "from_high_pct": -17.52
+        },
+        "vol_ratio_6m_1y": 1.07,
+        "vol_status": {
+          "label": "波動穩定",
+          "tone": "neutral"
+        }
+      },
+      "badges": [
+        {
+          "text": "均線空頭",
+          "tone": "negative"
+        },
+        {
+          "text": "夏普優良 1.23",
+          "tone": "positive"
+        },
+        {
+          "text": "分佈顯著偏移",
+          "tone": "warning"
+        }
+      ]
+    },
+    {
+      "symbol": "2317.TW",
+      "name": "鴻海",
+      "group": "電子代工",
+      "status": "ok",
+      "last_date": "2026-12-18",
+      "last_close": 222.5,
+      "daily_chg_pct": 3.01,
+      "comparison": {
+        "6M": {
+          "days": 126,
+          "start_date": "2026-06-18",
+          "high": 270.0,
+          "low": 206.0,
+          "return_pct": -14.66,
+          "percentile": 25.8,
+          "ann_vol_pct": 41.57,
+          "mdd_pct": -23.7,
+          "from_high_pct": -17.59
+        },
+        "1Y": {
+          "days": 243,
+          "start_date": "2025-12-18",
+          "high": 300.06,
+          "low": 182.08,
+          "return_pct": 6.08,
+          "percentile": 34.3,
+          "ann_vol_pct": 41.2,
+          "mdd_pct": -31.35,
+          "from_high_pct": -25.85
+        },
+        "vol_ratio_6m_1y": 1.01,
+        "vol_status": {
+          "label": "波動穩定",
+          "tone": "neutral"
+        }
+      },
+      "badges": [
+        {
+          "text": "均線糾結",
+          "tone": "neutral"
+        },
+        {
+          "text": "GBM 60日中位 -2.1%",
+          "tone": "negative"
+        }
+      ]
+    },
+    {
+      "symbol": "8299.TWO",
+      "name": "群聯",
+      "group": "記憶體控制IC",
+      "status": "ok",
+      "last_date": "2026-12-18",
+      "last_close": 1505.0,
+      "daily_chg_pct": -3.53,
+      "comparison": {
+        "6M": {
+          "days": 126,
+          "start_date": "2026-06-18",
+          "high": 2457.69,
+          "low": 1266.61,
+          "return_pct": -37.55,
+          "percentile": 20.0,
+          "ann_vol_pct": 73.24,
+          "mdd_pct": -48.46,
+          "from_high_pct": -38.76
+        },
+        "1Y": {
+          "days": 243,
+          "start_date": "2025-12-18",
+          "high": 2743.47,
+          "low": 1028.8,
+          "return_pct": 46.29,
+          "percentile": 27.8,
+          "ann_vol_pct": 79.76,
+          "mdd_pct": -53.83,
+          "from_high_pct": -45.14
+        },
+        "vol_ratio_6m_1y": 0.92,
+        "vol_status": {
+          "label": "波動穩定",
+          "tone": "neutral"
+        }
+      },
+      "badges": [
+        {
+          "text": "均線空頭",
+          "tone": "negative"
+        },
+        {
+          "text": "夏普中性 0.86",
+          "tone": "neutral"
+        },
+        {
+          "text": "分佈顯著偏移",
+          "tone": "warning"
+        }
+      ]
+    }
+  ]
+}
