@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "color_mode": "TW",
+    "risk_free_rate": 0.015,
+    "history_period": "2y"
+  },
+  "watchlist": [
+    {
+      "symbol": "0050.TW",
+      "name": "元大台灣50",
+      "group": "指數核心",
+      "modules": ["trend_ma", "volatility_mdd", "monte_carlo_gbm"],
+      "params": {
+        "monte_carlo_gbm": { "days": 60, "simulations": 2000 }
+      }
+    },
+    {
+      "symbol": "2330.TW",
+      "name": "台積電",
+      "group": "半導體權值",
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift"],
+      "params": {}
+    },
+    {
+      "symbol": "2317.TW",
+      "name": "鴻海",
+      "group": "電子代工",
+      "modules": ["trend_ma", "monte_carlo_gbm"],
+      "params": {}
+    },
+    {
+      "symbol": "8299.TWO",
+      "name": "群聯",
+      "group": "記憶體控制IC",
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift"],
+      "params": {}
+    }
+  ]
+}
