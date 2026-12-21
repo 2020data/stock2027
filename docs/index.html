@@ -49,6 +49,7 @@
     .pill {
       display: inline-block; padding: 3px 9px; font-size: 0.78rem; font-weight: 700;
       border: 1.5px solid var(--ink); margin: 2px 4px 2px 0; background: #F4F4F5;
+      font-family: inherit;
     }
     .pill.positive { background: #DCFCE7; }
     .pill.negative { background: #FFE4E6; }
@@ -128,6 +129,7 @@
     const fmtSign = (n) => (n > 0 ? `+${n}%` : `${n}%`);
     const clsChg = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
     let priceChart = null;
+    let currentDetail = null;
 
     async function init() {
       try {
@@ -233,35 +235,26 @@
       });
     }
 
-    async function loadDetail(symbol) {
-      const res = await fetch(`./data/details/${symbol}.json`);
-      const d = await res.json();
-      const panel = document.getElementById("detail-panel");
-      panel.classList.remove("hidden");
-      document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與買賣點明細（基準日 ${d.last_date}）`;
+    function selectStrategy(moduleName) {
+      if (!currentDetail) return;
+      const btModels = (currentDetail.models || []).filter(m => Array.isArray(m.signals));
+      const active = btModels.find(m => m.module === moduleName) || btModels[0];
 
-      // 找出買賣點模組資料
-      const btModel = (d.models || []).find(m => m.module === "signal_backtest");
-      renderChart(d.history_1y, btModel ? btModel.signals : []);
-
-      // 渲染模型卡片
-      document.getElementById("detail-models").innerHTML = d.models.map(m => {
-        const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
-          `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
-        ).join("");
-        return `
-          <div class="sub-card">
-            <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span></h3>
-            ${rows}
-          </div>`;
+      document.getElementById("strategy-tabs").innerHTML = btModels.map(m => {
+        const isActive = active && m.module === active.module;
+        const style = isActive
+          ? "background:#FF5C00; color:#FFF; cursor:pointer;"
+          : "background:#F4F4F5; color:#18181B; cursor:pointer;";
+        return `<button class="pill" style="${style}" onclick="selectStrategy('${m.module}')">${m.title}（${m.badge.text}）</button>`;
       }).join("");
 
-      // 渲染交易明細表
+      renderChart(currentDetail.history_1y, active ? active.signals : []);
+
       const tradeSection = document.getElementById("trade-section");
       const tradeBody = document.getElementById("trade-body");
-      if (btModel && btModel.trades && btModel.trades.length > 0) {
+      if (active && active.trades && active.trades.length > 0) {
         tradeSection.classList.remove("hidden");
-        tradeBody.innerHTML = btModel.trades.map(t => `
+        tradeBody.innerHTML = active.trades.map(t => `
           <tr>
             <td class="mono">${t.buy_date}</td>
             <td class="mono">${t.buy_price}</td>
@@ -273,6 +266,36 @@
         `).join("");
       } else {
         tradeSection.classList.add("hidden");
+      }
+    }
+
+    async function loadDetail(symbol) {
+      const res = await fetch(`./data/details/${symbol}.json`);
+      currentDetail = await res.json();
+      const d = currentDetail;
+
+      const panel = document.getElementById("detail-panel");
+      panel.classList.remove("hidden");
+      document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與買賣點明細（基準日 ${d.last_date}）`;
+
+      document.getElementById("detail-models").innerHTML = d.models.map(m => {
+        const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
+          `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
+        ).join("");
+        return `
+          <div class="sub-card">
+            <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span></h3>
+            ${rows}
+          </div>`;
+      }).join("");
+
+      const btModels = (d.models || []).filter(m => Array.isArray(m.signals));
+      if (btModels.length > 0) {
+        selectStrategy(btModels[0].module);
+      } else {
+        document.getElementById("strategy-tabs").innerHTML = "";
+        renderChart(d.history_1y, []);
+        document.getElementById("trade-section").classList.add("hidden");
       }
 
       panel.scrollIntoView({ behavior: "smooth" });
