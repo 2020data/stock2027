@@ -9,16 +9,18 @@
       "symbol": "0050.TW",
       "name": "元大台灣50",
       "group": "指數核心",
-      "modules": ["trend_ma", "volatility_mdd", "monte_carlo_gbm"],
+      "modules": ["trend_ma", "volatility_mdd", "monte_carlo_gbm", "bollinger_backtest", "macd_backtest"],
       "params": {
-        "monte_carlo_gbm": { "days": 60, "simulations": 2000 }
+        "monte_carlo_gbm": { "days": 60, "simulations": 2000 },
+        "bollinger_backtest": { "window": 20, "num_std": 2.0 },
+        "macd_backtest": { "fast": 12, "slow": 26, "signal": 9 }
       }
     },
     {
       "symbol": "2330.TW",
       "name": "台積電",
       "group": "半導體權值",
-      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "signal_backtest"],
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "signal_backtest", "macd_backtest"],
       "params": {
         "signal_backtest": { "fast_ma": 5, "slow_ma": 20 }
       }
