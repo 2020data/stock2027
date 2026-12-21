@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stock Pulse Board｜模組化量化分析看板</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FACC15' stroke='%2318181B' stroke-width='6'/%3E%3Cpath d='M12 42 L26 28 L36 36 L52 18' fill='none' stroke='%23FF5C00' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -67,9 +68,7 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; margin-bottom: 10px;
     }
-    .overlay-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    }
+    .overlay-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toggle-chip {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; font-size: 0.82rem; font-weight: 700;
@@ -77,9 +76,7 @@
       user-select: none;
     }
     .toggle-chip input { margin: 0; accent-color: var(--accent); cursor: pointer; }
-    .chart-box {
-      border: 2px solid var(--ink); background: #FFFFFF; padding: 14px; margin: 12px 0 16px;
-    }
+    .chart-box { border: 2px solid var(--ink); background: #FFFFFF; padding: 14px; margin: 12px 0 16px; }
     .chart-canvas-wrap { position: relative; height: 340px; }
     .macd-canvas-wrap { position: relative; height: 175px; }
     .subchart-label {
@@ -103,6 +100,8 @@
       </div>
       <div class="meta" id="updated-at">資料載入中...</div>
     </header>
+
+    <div id="global-alert" class="diag-bar err hidden"></div>
 
     <section class="card">
       <div style="overflow-x:auto;">
@@ -131,15 +130,15 @@
         <div id="strategy-tabs"></div>
         <div class="overlay-bar" id="overlay-controls">
           <label class="toggle-chip">
-            <input type="checkbox" id="toggle-ma" onchange="refreshCharts()">
+            <input type="checkbox" id="toggle-ma" onchange="refreshCharts()" />
             <span id="label-ma">均線 MA5 / MA20</span>
           </label>
           <label class="toggle-chip">
-            <input type="checkbox" id="toggle-bb" onchange="refreshCharts()">
+            <input type="checkbox" id="toggle-bb" onchange="refreshCharts()" />
             <span id="label-bb">布林上下軌</span>
           </label>
           <label class="toggle-chip">
-            <input type="checkbox" id="toggle-macd" onchange="refreshCharts()">
+            <input type="checkbox" id="toggle-macd" onchange="refreshCharts()" />
             <span id="label-macd">MACD 副圖</span>
           </label>
         </div>
@@ -182,8 +181,27 @@
   </div>
 
   <script>
-    const fmtSign = (n) => (n > 0 ? `+${n}\%` : `${n}%`);
-    const clsChg = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
+    function showGlobalAlert(msg) {
+      const box = document.getElementById("global-alert");
+      if (box) {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+      const meta = document.getElementById("updated-at");
+      if (meta && meta.textContent === "資料載入中...") {
+        meta.textContent = "載入異常（請見下方提示）";
+      }
+    }
+
+    window.addEventListener("error", (e) => {
+      showGlobalAlert("前端執行錯誤：" + (e.message || "未知錯誤"));
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      showGlobalAlert("非同步請求錯誤：" + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+    });
+
+    const fmtSign = (n) => (Number(n) > 0 ? `+${n}%` : `${n}%`);
+    const clsChg = (n) => (Number(n) > 0 ? "up" : Number(n) < 0 ? "down" : "");
     const normDate = (s) => String(s || "").trim().slice(0, 10);
 
     let priceChart = null;
@@ -197,24 +215,44 @@
       el.className = "diag-bar" + (level === "ok" ? " ok" : level === "err" ? " err" : "");
     }
 
-    async function init() {
+    async function fetchJsonWithTimeout(url, ms = 10000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
       try {
-        const res = await fetch(`./data/summary.json?t=${Date.now()}`, { cache: "no-store" }); if (!res.ok) throw new Error("尚未產出 summary.json"); const data = await res.json(); document.getElementById("updated-at").textContent = `最後更新：${data.updated_at}`;
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}（找不到檔案：${url.split("?")[0]}）`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function init() {
+      const metaEl = document.getElementById("updated-at");
+      try {
+        const data = await fetchJsonWithTimeout(`./data/summary.json?t=${Date.now()}`);
+        metaEl.textContent = `最後更新：${data.updated_at || "未知"}`;
+
+        const stocks = Array.isArray(data.stocks) ? data.stocks : [];
+        if (stocks.length === 0) {
+          showGlobalAlert("summary.json 讀取成功，但 stocks 清單是空的，請檢查 config/stocks.json。");
+          return;
+        }
 
         const tbody = document.getElementById("summary-body");
-        tbody.innerHTML = data.stocks.map(s => {
-          if (s.status === "error") {
-            return `<tr><td class="mono">${s.symbol}</td><td colspan="6">資料抓取失敗：${s.error}</td></tr>`;
+        tbody.innerHTML = stocks.map(s => {
+          if (s.status === "error" || !s.comparison) {
+            return `<tr><td class="mono">${s.symbol || "-"}</td><td colspan="6">資料異常：${s.error || "缺少比對欄位"}</td></tr>`;
           }
           const c6 = s.comparison["6M"];
           const c1 = s.comparison["1Y"];
-          const vs = s.comparison.vol_status;
-          const badges = (s.badges || []).map(b => `<span class="pill ${b.tone}">${b.text}</span>`).join("");
+          const vs = s.comparison.vol_status || { label: "-", tone: "neutral" };
+          const badges = (s.badges || []).map(b => `<span class="pill ${b.tone || ""}">${b.text}</span>`).join("");
 
           return `
             <tr onclick="loadDetail('${s.symbol}')">
-              <td><div class="mono">${s.symbol}</div><small>${s.name}</small></td>
-              <td><span class="pill">${s.group}</span></td>
+              <td><div class="mono">${s.symbol}</div><small>${s.name || ""}</small></td>
+              <td><span class="pill">${s.group || "未分類"}</span></td>
               <td class="mono">${s.last_close}<br><span class="${clsChg(s.daily_chg_pct)}">${fmtSign(s.daily_chg_pct)}</span></td>
               <td>
                 <span class="mono ${clsChg(c6.return_pct)}">${fmtSign(c6.return_pct)}</span> <small>(${c6.percentile}%)</small>
@@ -229,22 +267,28 @@
             </tr>`;
         }).join("");
       } catch (err) {
-        document.getElementById("updated-at").textContent = "尚未偵測到資料，請先執行一次 GitHub Actions 或 python scripts/main.py";
+        metaEl.textContent = "載入失敗";
+        showGlobalAlert(`無法讀取 ./data/summary.json：${err.message}。請確認 GitHub Actions 已成功執行並提交 docs/data/summary.json。`);
       }
     }
 
     function updateOverlayLabels(overlays) {
-      const ma = overlays?.ma;
-      const bb = overlays?.bollinger;
-      const mc = overlays?.macd;
-      document.getElementById("label-ma").textContent = ma ? `${ma.fast_label} /${ma.slow_label}` : "均線 MA5 / MA20";
+      const ma = overlays && overlays.ma;
+      const bb = overlays && overlays.bollinger;
+      const mc = overlays && overlays.macd;
+      document.getElementById("label-ma").textContent = ma ? `${ma.fast_label} / ${ma.slow_label}` : "均線 MA5 / MA20";
       document.getElementById("label-bb").textContent = bb ? bb.label : "布林上下軌";
       document.getElementById("label-macd").textContent = mc ? mc.label : "MACD 副圖";
     }
 
     function renderMainChart(history, signals, overlays, opts) {
-      const dates = (history?.dates || []).map(normDate);
-      const closes = (history?.closes || []).map(Number);
+      if (typeof Chart === "undefined") {
+        setStatus("Chart.js 圖表套件載入失敗，請檢查網路是否阻擋 cdn.jsdelivr.net。", "err");
+        return { buyCount: 0, sellCount: 0, rawCount: (signals || []).length };
+      }
+
+      const dates = ((history && history.dates) || []).map(normDate);
+      const closes = ((history && history.closes) || []).map(Number);
 
       const buyMap = new Map();
       const sellMap = new Map();
@@ -264,11 +308,21 @@
 
       const datasets = [];
 
-      // 布林通道（upper 後緊接 lower，才能用 fill: "-1" 畫出半透明色帶）
-      if (opts.showBB && overlays?.bollinger) {
+      if (opts.showBB && overlays && overlays.bollinger) {
         const bb = overlays.bollinger;
         datasets.push({
-          label: `${bb.label} 上軌`, data: bb.upper, borderColor: "#2563EB", borderWidth: 1.5, borderDash: [5, 4], pointRadius: 0, tension: 0.1, spanGaps: false, order: 4 }); datasets.push({ label: `${bb.label} 下軌`,
+          label: `${bb.label} 上軌`,
+          data: bb.upper,
+          borderColor: "#2563EB",
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          tension: 0.1,
+          spanGaps: false,
+          order: 4
+        });
+        datasets.push({
+          label: `${bb.label} 下軌`,
           data: bb.lower,
           borderColor: "#059669",
           borderWidth: 1.5,
@@ -281,7 +335,56 @@
           order: 4
         });
         datasets.push({
-          label: `${bb.label} 中軌`, data: bb.mid, borderColor: "#71717A", borderWidth: 1.3, borderDash: [2, 3], pointRadius: 0, tension: 0.1, spanGaps: false, order: 4 }); }  // 均線 MA 快線 / 慢線 if (opts.showMA && overlays?.ma) { const ma = overlays.ma; datasets.push({ label: ma.fast_label, data: ma.fast, borderColor: "#FF5C00", borderWidth: 1.8, pointRadius: 0, tension: 0.1, spanGaps: false, order: 3 }); datasets.push({ label: ma.slow_label, data: ma.slow, borderColor: "#2563EB", borderWidth: 1.8, borderDash: [6, 4], pointRadius: 0, tension: 0.1, spanGaps: false, order: 3 }); }  // 收盤價主線 datasets.push({ label: "收盤價", data: closes, borderColor: "#18181B", borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.1, order: 2 });  // 買進點（紅 ▲）與賣出點（綠 ▼）固定在最上層 datasets.push({ label: `買進點 (BUY: ${buyCount})`,
+          label: `${bb.label} 中軌`,
+          data: bb.mid,
+          borderColor: "#71717A",
+          borderWidth: 1.3,
+          borderDash: [2, 3],
+          pointRadius: 0,
+          tension: 0.1,
+          spanGaps: false,
+          order: 4
+        });
+      }
+
+      if (opts.showMA && overlays && overlays.ma) {
+        const ma = overlays.ma;
+        datasets.push({
+          label: ma.fast_label,
+          data: ma.fast,
+          borderColor: "#FF5C00",
+          borderWidth: 1.8,
+          pointRadius: 0,
+          tension: 0.1,
+          spanGaps: false,
+          order: 3
+        });
+        datasets.push({
+          label: ma.slow_label,
+          data: ma.slow,
+          borderColor: "#2563EB",
+          borderWidth: 1.8,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          tension: 0.1,
+          spanGaps: false,
+          order: 3
+        });
+      }
+
+      datasets.push({
+        label: "收盤價",
+        data: closes,
+        borderColor: "#18181B",
+        borderWidth: 2.2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.1,
+        order: 2
+      });
+
+      datasets.push({
+        label: `買進點 (BUY: ${buyCount})`,
         data: buyPoints,
         borderColor: "#FFFFFF",
         borderWidth: 1.5,
@@ -293,10 +396,56 @@
         spanGaps: false,
         order: 1
       });
-      datasets.push({
-        label: `賣出點 (SELL: ${sellCount})`, data: sellPoints, borderColor: "#FFFFFF", borderWidth: 1.5, backgroundColor: "#059669", pointStyle: "triangle", pointRotation: 180, pointRadius: 9, pointHoverRadius: 12, showLine: false, spanGaps: false, order: 1 });  const ctx = document.getElementById("price-chart").getContext("2d"); if (priceChart) priceChart.destroy();  priceChart = new Chart(ctx, { type: "line", data: { labels: dates, datasets }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { labels: { font: { family: "Noto Sans TC", weight: "bold" } } } }, scales: { x: { ticks: { maxTicksLimit: 8 } } } } });  return { buyCount, sellCount, rawCount: (signals \vert{}\vert{} []).length }; }  function renderMacdChart(history, signals, macdData, show) { const box = document.getElementById("macd-box"); if (!show \vert{}\vert{} !macdData) { box.classList.add("hidden"); if (macdChart) { macdChart.destroy(); macdChart = null; } return; }  box.classList.remove("hidden"); document.getElementById("macd-title").textContent = `${macdData.label} 副圖｜橘線 DIF 突破藍線 DEA 為買進訊號`;
 
-      const dates = (history?.dates || []).map(normDate);
+      datasets.push({
+        label: `賣出點 (SELL: ${sellCount})`,
+        data: sellPoints,
+        borderColor: "#FFFFFF",
+        borderWidth: 1.5,
+        backgroundColor: "#059669",
+        pointStyle: "triangle",
+        pointRotation: 180,
+        pointRadius: 9,
+        pointHoverRadius: 12,
+        showLine: false,
+        spanGaps: false,
+        order: 1
+      });
+
+      const ctx = document.getElementById("price-chart").getContext("2d");
+      if (priceChart) priceChart.destroy();
+
+      priceChart = new Chart(ctx, {
+        type: "line",
+        data: { labels: dates, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { font: { family: "Noto Sans TC", weight: "bold" } } }
+          },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8 } }
+          }
+        }
+      });
+
+      return { buyCount, sellCount, rawCount: (signals || []).length };
+    }
+
+    function renderMacdChart(history, signals, macdData, show) {
+      const box = document.getElementById("macd-box");
+      if (!show || !macdData || typeof Chart === "undefined") {
+        box.classList.add("hidden");
+        if (macdChart) { macdChart.destroy(); macdChart = null; }
+        return;
+      }
+
+      box.classList.remove("hidden");
+      document.getElementById("macd-title").textContent = `${macdData.label} 副圖｜橘線 DIF 突破藍線 DEA 為買進訊號`;
+
+      const dates = ((history && history.dates) || []).map(normDate);
       const dif = macdData.dif || [];
       const dea = macdData.dea || [];
       const hist = macdData.hist || [];
@@ -416,13 +565,17 @@
       };
 
       const stats = renderMainChart(currentDetail.history_1y, active ? active.signals : [], overlays, opts);
-      renderMacdChart(currentDetail.history_1y, active ? active.signals : [], overlays?.macd, opts.showMACD);
+      renderMacdChart(currentDetail.history_1y, active ? active.signals : [], overlays && overlays.macd, opts.showMACD);
 
       if (!overlays && (opts.showMA || opts.showBB || opts.showMACD)) {
         setStatus("目前 JSON 尚未包含 overlays 指標線資料，請先更新 scripts/main.py 並手動重跑一次 GitHub Actions。", "warn");
       } else if (active) {
         if (stats.rawCount === 0) {
-          setStatus(`「${active.title}」已正常載入，但近 1 年區間內沒有觸發任何買賣訊號。`, "warn"); } else if (stats.buyCount === 0 && stats.sellCount === 0) { setStatus(`「${active.title}」有 ${stats.rawCount} 筆訊號，但日期未能與 history_1y 對齊。`, "err"); } else { setStatus(`「${active.title}」已標示買進 ${stats.buyCount} 點（紅▲）、賣出 ${stats.sellCount} 點（綠▼），已同步疊加對應指標線。`, "ok");
+          setStatus(`「${active.title}」已正常載入，但近 1 年區間內沒有觸發任何買賣訊號。`, "warn");
+        } else if (stats.buyCount === 0 && stats.sellCount === 0) {
+          setStatus(`「${active.title}」有 ${stats.rawCount} 筆訊號，但日期未能與 history_1y 對齊。`, "err");
+        } else {
+          setStatus(`「${active.title}」已標示買進 ${stats.buyCount} 點（紅▲）、賣出 ${stats.sellCount} 點（綠▼），已同步疊加對應指標線。`, "ok");
         }
       }
     }
@@ -444,4 +597,83 @@
         const style = isActive
           ? "background:#FF5C00; color:#FFF; cursor:pointer;"
           : "background:#F4F4F5; color:#18181B; cursor:pointer;";
-        return `<button class="pill" style="${style}" onclick="selectStrategy('${m.module}')">${m.title}（${m.badge.text}
+        return `<button class="pill" style="${style}" onclick="selectStrategy('${m.module}')">${m.title}（${m.badge.text}）</button>`;
+      }).join("");
+
+      applyAutoOverlay(activeModule);
+      refreshCharts();
+
+      const tradeSection = document.getElementById("trade-section");
+      const tradeBody = document.getElementById("trade-body");
+      if (active && active.trades && active.trades.length > 0) {
+        tradeSection.classList.remove("hidden");
+        tradeBody.innerHTML = active.trades.map(t => `
+          <tr>
+            <td class="mono">${t.buy_date}</td>
+            <td class="mono">${t.buy_price}</td>
+            <td class="mono">${t.sell_date}</td>
+            <td class="mono">${t.sell_price}</td>
+            <td class="mono ${clsChg(t.return_pct)}">${fmtSign(t.return_pct)}</td>
+            <td><span class="pill ${t.status === "持有中" ? "warning" : ""}">${t.status}</span></td>
+          </tr>
+        `).join("");
+      } else {
+        tradeSection.classList.add("hidden");
+      }
+    }
+
+    async function loadDetail(symbol) {
+      const panel = document.getElementById("detail-panel");
+      panel.classList.remove("hidden");
+
+      try {
+        currentDetail = await fetchJsonWithTimeout(`./data/details/${encodeURIComponent(symbol)}.json?t=${Date.now()}`);
+      } catch (err) {
+        setStatus(`讀取明細檔失敗：${err.message}，請確認 GitHub Actions 已產生 docs/data/details/${symbol}.json`, "err");
+        return;
+      }
+
+      const d = currentDetail;
+      document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與買賣點明細（基準日 ${d.last_date}）`;
+      updateOverlayLabels(d.overlays);
+
+      document.getElementById("detail-models").innerHTML = (d.models || []).map(m => {
+        const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
+          `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
+        ).join("");
+        const errHint = m.error ? `<div style="color:#E11D48;font-size:0.82rem;margin-top:6px;">${m.error}</div>` : "";
+        return `
+          <div class="sub-card">
+            <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span></h3>
+            ${rows}${errHint}
+          </div>`;
+      }).join("");
+
+      const btModels = (d.models || []).filter(m => Array.isArray(m.signals));
+      const unregistered = (d.models || []).filter(m => m.error);
+
+      if (btModels.length > 0) {
+        selectStrategy(btModels[0].module);
+      } else {
+        activeModule = null;
+        document.getElementById("strategy-tabs").innerHTML = "";
+        document.getElementById("toggle-ma").checked = Boolean(d.overlays && d.overlays.ma);
+        document.getElementById("toggle-bb").checked = false;
+        document.getElementById("toggle-macd").checked = false;
+        refreshCharts();
+        document.getElementById("trade-section").classList.add("hidden");
+
+        if (unregistered.length > 0) {
+          setStatus(`偵測到未登錄模組（${unregistered.map(m => m.module).join(", ")}），請檢查 scripts/models/__init__.py 是否已匯入對應檔案並重跑 Actions。`, "err");
+        } else {
+          setStatus(`此檔股票尚未掛載回測模組（目前僅顯示收盤價與指標線）。可在 config/stocks.json 加入 "signal_backtest"、"macd_backtest" 或 "bollinger_backtest"。`, "warn");
+        }
+      }
+
+      panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
