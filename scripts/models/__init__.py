@@ -3,3 +3,4 @@ from . import trend_ma
 from . import volatility_mdd
 from . import monte_carlo_gbm
 from . import dist_shift
+from . import signal_backtest
