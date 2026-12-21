@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.fetcher import fetch_stock_history
 from scripts.comparator import compare_6m_1y
+from scripts.correlation import compute_correlation_matrix
 from scripts.models import registry  # noqa: F401 - 確保載入 __init__ 註冊模型
 from scripts.models.registry import run_model
 
@@ -47,14 +48,12 @@ def build_overlays(df: pd.DataFrame, tail_len: int, custom_params: dict) -> dict
     """依據各股設定參數在完整歷史資料上計算指標，再對齊近 1 年區間輸出。"""
     close = df["Close"]
 
-    # 1. MA 快慢線（預設 5 / 20，與 signal_backtest.py 一致）
     sb_params = custom_params.get("signal_backtest", {})
     fast_ma = int(sb_params.get("fast_ma", 5))
     slow_ma = int(sb_params.get("slow_ma", 20))
     ma_fast = close.rolling(fast_ma).mean().tail(tail_len)
     ma_slow = close.rolling(slow_ma).mean().tail(tail_len)
 
-    # 2. 布林通道（預設 20 日、2σ，與 bollinger_backtest.py 一致）
     bb_params = custom_params.get("bollinger_backtest", {})
     bb_win = int(bb_params.get("window", 20))
     bb_std = float(bb_params.get("num_std", 2.0))
@@ -64,7 +63,6 @@ def build_overlays(df: pd.DataFrame, tail_len: int, custom_params: dict) -> dict
     bb_mid = bb_mid_full.tail(tail_len)
     bb_lower = (bb_mid_full - bb_std * bb_std_full).tail(tail_len)
 
-    # 3. MACD（預設 12 / 26 / 9，與 macd_backtest.py 一致）
     mc_params = custom_params.get("macd_backtest", {})
     mc_fast = int(mc_params.get("fast", 12))
     mc_slow = int(mc_params.get("slow", 26))
@@ -112,6 +110,7 @@ def main():
     now_str = datetime.now(tz_tw).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
 
     summary_rows = []
+    fetched_map = {}
 
     for item in watchlist:
         symbol = item["symbol"]
@@ -123,6 +122,13 @@ def main():
         print(f"Processing {symbol} ({name})...")
         try:
             df = fetch_stock_history(symbol, period=settings.get("history_period", "2y"))
+            fetched_map[symbol] = {
+                "symbol": symbol,
+                "name": name,
+                "group": group,
+                "df": df,
+            }
+
             last_close = float(df["Close"].iloc[-1])
             prev_close = float(df["Close"].iloc[-2])
             daily_chg_pct = ((last_close / prev_close) - 1.0) * 100.0
@@ -135,7 +141,6 @@ def main():
                 mod_params = {**settings, **custom_params.get(mod_name, {})}
                 module_results.append(run_model(mod_name, df, mod_params))
 
-            # 輸出單股完整明細（含近 1 年收盤序列與疊加指標線）
             df_1y = df.tail(252)
             overlays = build_overlays(df, len(df_1y), custom_params)
 
@@ -184,10 +189,15 @@ def main():
                     "error": str(e),
                 })
 
+    # 計算跨標的 6M / 1Y 報酬相關係數矩陣
+    print("Computing cross-asset correlation matrix (6M / 1Y)...")
+    correlation_data = compute_correlation_matrix(fetched_map)
+
     summary_payload = {
         "updated_at": now_str,
         "color_mode": settings.get("color_mode", "TW"),
         "stocks": summary_rows,
+        "correlation": correlation_data,
     }
     with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
         json.dump(summary_payload, f, ensure_ascii=False, indent=2)
