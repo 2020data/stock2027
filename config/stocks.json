@@ -9,35 +9,47 @@
       "symbol": "0050.TW",
       "name": "元大台灣50",
       "group": "指數核心",
-      "modules": ["trend_ma", "volatility_mdd", "monte_carlo_gbm", "bollinger_backtest", "macd_backtest"],
+      "modules": ["trend_ma", "volatility_mdd", "monte_carlo_gbm", "signal_backtest"],
       "params": {
-        "monte_carlo_gbm": { "days": 60, "simulations": 2000 },
-        "bollinger_backtest": { "window": 20, "num_std": 2.0 },
-        "macd_backtest": { "fast": 12, "slow": 26, "signal": 9 }
+        "monte_carlo_gbm": { "days": 60, "simulations": 2000 }
       }
     },
     {
       "symbol": "2330.TW",
       "name": "台積電",
       "group": "半導體權值",
-      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "signal_backtest", "macd_backtest"],
-      "params": {
-        "signal_backtest": { "fast_ma": 5, "slow_ma": 20 }
-      }
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "macd_backtest"],
+      "params": {}
     },
     {
       "symbol": "2317.TW",
       "name": "鴻海",
       "group": "電子代工",
-      "modules": ["trend_ma", "monte_carlo_gbm"],
+      "modules": ["trend_ma", "monte_carlo_gbm", "signal_backtest"],
       "params": {}
     },
     {
       "symbol": "8299.TWO",
       "name": "群聯",
       "group": "記憶體控制IC",
-      "modules": ["trend_ma", "volatility_mdd", "dist_shift"],
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "macd_backtest"],
       "params": {}
+    },
+    {
+      "symbol": "1216.TW",
+      "name": "統一",
+      "group": "食品消費",
+      "modules": ["trend_ma", "volatility_mdd", "bollinger_backtest", "signal_backtest"],
+      "params": {}
+    },
+    {
+      "symbol": "00679B.TWO",
+      "name": "元大美債20年",
+      "group": "債券ETF",
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "bollinger_backtest"],
+      "params": {
+        "bollinger_backtest": { "window": 20, "num_std": 1.8 }
+      }
     }
   ]
 }
