@@ -55,7 +55,8 @@
     .pill.positive { background: #DCFCE7; }
     .pill.negative { background: #FFE4E6; }
     .pill.warning  { background: #FEF08A; }
-    .pill.tag-live { background: #DBEAFE; font-size: 0.72rem; }
+    .pill.tag-auto { background: #DBEAFE; font-size: 0.72rem; }
+    .pill.tag-manual { background: #FEF08A; font-size: 0.72rem; }
     .bar-wrap { width: 120px; height: 8px; background: #E4E4E7; border: 1.5px solid var(--ink); margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--accent); }
     .bar-fill.y1 { background: var(--blue); }
@@ -71,6 +72,53 @@
       border: 2px solid var(--ink); background: #FFF7ED;
     }
     .bt-picker-title { font-weight: 900; font-size: 0.88rem; margin-right: 4px; }
+    .param-panel {
+      border: 2px solid var(--ink); background: #FAF8F5;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .param-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1.5px dashed #A1A1AA;
+    }
+    .param-header-left, .param-header-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .param-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
+    }
+    .param-card {
+      background: #FFFFFF; border: 1.5px solid var(--ink); padding: 10px 12px;
+      border-top-width: 4px;
+    }
+    .param-card.ma { border-top-color: var(--accent); }
+    .param-card.macd { border-top-color: var(--blue); }
+    .param-card.bb { border-top-color: var(--down); }
+    .param-card-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.88rem; font-weight: 900; margin-bottom: 8px;
+    }
+    .param-inputs {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;
+    }
+    .param-field {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700;
+    }
+    .param-field input, .param-select {
+      width: 60px; padding: 3px 6px; border: 1.5px solid var(--ink); background: #FAF8F5;
+      font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 0.82rem;
+    }
+    .param-select { width: auto; font-family: "Noto Sans TC", sans-serif; background: #FFFFFF; cursor: pointer; }
+    .param-btn {
+      padding: 4px 10px; font-size: 0.8rem; font-weight: 700; font-family: inherit;
+      border: 1.5px solid var(--ink); background: #FFFFFF; cursor: pointer;
+    }
+    .param-btn:hover { background: var(--yellow); }
+    .param-btn.primary { background: var(--accent); color: #FFFFFF; }
+    .param-btn.primary:hover { background: #EA580C; }
+    .param-note {
+      font-size: 0.76rem; color: #3F3F46; background: #F4F4F5;
+      padding: 4px 8px; border-left: 3px solid var(--ink); font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+    }
     .controls-row {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; margin-bottom: 10px;
@@ -133,19 +181,81 @@
       <h2 id="detail-title" style="margin-top:0;"></h2>
 
       <div class="bt-picker">
-        <span class="bt-picker-title">勾選回測模組（自動載入）：</span>
+        <span class="bt-picker-title">勾選回測模組：</span>
         <label class="toggle-chip">
           <input type="checkbox" id="bt-check-signal_backtest" onchange="onBacktestCheckChange('signal_backtest')" />
-          <span>MA 交叉回測 (5/20)</span>
+          <span>MA 交叉回測</span>
         </label>
         <label class="toggle-chip">
           <input type="checkbox" id="bt-check-macd_backtest" onchange="onBacktestCheckChange('macd_backtest')" />
-          <span>MACD 回測 (12,26,9)</span>
+          <span>MACD 回測</span>
         </label>
         <label class="toggle-chip">
           <input type="checkbox" id="bt-check-bollinger_backtest" onchange="onBacktestCheckChange('bollinger_backtest')" />
-          <span>布林通道回測 (20日, 2σ)</span>
+          <span>布林通道回測</span>
         </label>
+      </div>
+
+      <div class="param-panel">
+        <div class="param-header">
+          <div class="param-header-left">
+            <label class="toggle-chip" style="background:#FEF08A;">
+              <input type="checkbox" id="auto-opt-toggle" onchange="onAutoOptToggle()" />
+              <span>自動化策略參數（近 1 年樣本內尋優）</span>
+            </label>
+            <select id="opt-goal" class="param-select" onchange="onOptGoalChange()">
+              <option value="return">目標：最高最終收益率</option>
+              <option value="winrate">目標：最高勝率（至少 2 筆）</option>
+            </select>
+            <label class="param-field">
+              <span>單邊費率(%)</span>
+              <input type="number" id="param-fee" value="0" min="0" max="2" step="0.05" onchange="onFeeChange()" />
+            </label>
+          </div>
+          <div class="param-header-right">
+            <button type="button" class="param-btn primary" onclick="triggerAutoOptimizeNow()">重新自動尋優</button>
+            <button type="button" class="param-btn" onclick="resetDefaultParams()">套用標準預設</button>
+          </div>
+        </div>
+
+        <div class="param-grid">
+          <div class="param-card ma">
+            <div class="param-card-title">
+              <span>MA 均線交叉參數</span>
+              <span class="pill tag-auto" id="mode-tag-ma">自動參數</span>
+            </div>
+            <div class="param-inputs">
+              <label class="param-field">快線 <input type="number" id="param-ma-fast" min="2" max="60" step="1" value="5" onchange="onManualParamChange()" /></label>
+              <label class="param-field">慢線 <input type="number" id="param-ma-slow" min="5" max="120" step="1" value="20" onchange="onManualParamChange()" /></label>
+            </div>
+            <div class="param-note" id="auto-note-ma">等待載入個股...</div>
+          </div>
+
+          <div class="param-card macd">
+            <div class="param-card-title">
+              <span>MACD 動能參數</span>
+              <span class="pill tag-auto" id="mode-tag-macd">自動參數</span>
+            </div>
+            <div class="param-inputs">
+              <label class="param-field">快線 <input type="number" id="param-macd-fast" min="3" max="40" step="1" value="12" onchange="onManualParamChange()" /></label>
+              <label class="param-field">慢線 <input type="number" id="param-macd-slow" min="8" max="80" step="1" value="26" onchange="onManualParamChange()" /></label>
+              <label class="param-field">訊號 <input type="number" id="param-macd-sig" min="2" max="30" step="1" value="9" onchange="onManualParamChange()" /></label>
+            </div>
+            <div class="param-note" id="auto-note-macd">等待載入個股...</div>
+          </div>
+
+          <div class="param-card bb">
+            <div class="param-card-title">
+              <span>布林通道參數</span>
+              <span class="pill tag-auto" id="mode-tag-bb">自動參數</span>
+            </div>
+            <div class="param-inputs">
+              <label class="param-field">週期 <input type="number" id="param-bb-win" min="5" max="60" step="1" value="20" onchange="onManualParamChange()" /></label>
+              <label class="param-field">倍數(σ) <input type="number" id="param-bb-std" min="0.8" max="3.5" step="0.1" value="2.0" onchange="onManualParamChange()" /></label>
+            </div>
+            <div class="param-note" id="auto-note-bb">等待載入個股...</div>
+          </div>
+        </div>
       </div>
 
       <div id="signal-status" class="diag-bar hidden"></div>
@@ -206,7 +316,15 @@
 
   <script>
     const BACKTEST_IDS = ["signal_backtest", "macd_backtest", "bollinger_backtest"];
-    const STORAGE_KEY = "pulse_enabled_backtests_v1";
+    const STORAGE_KEY_BT = "pulse_enabled_backtests_v2";
+    const STORAGE_KEY_AUTO = "pulse_auto_opt_v1";
+
+    const DEFAULT_PARAMS = {
+      ma: { fast: 5, slow: 20 },
+      macd: { fast: 12, slow: 26, signal: 9 },
+      bb: { window: 20, numStd: 2.0 },
+      feePct: 0.0,
+    };
 
     function showGlobalAlert(msg) {
       const box = document.getElementById("global-alert");
@@ -241,10 +359,18 @@
     let currentOverlays = null;
     let resolvedModels = [];
     let activeModule = null;
+    let autoOptSummary = { ma: null, macd: null, bb: null };
+
+    let strategyParams = {
+      ma: { ...DEFAULT_PARAMS.ma },
+      macd: { ...DEFAULT_PARAMS.macd },
+      bb: { ...DEFAULT_PARAMS.bb },
+      feePct: DEFAULT_PARAMS.feePct,
+    };
 
     function loadSavedBacktests() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY_BT);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -252,14 +378,25 @@
           }
         }
       } catch (_) {}
-      return new Set(["signal_backtest"]);
+      return new Set(["signal_backtest", "macd_backtest", "bollinger_backtest"]);
+    }
+
+    function loadSavedAutoOpt() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_AUTO);
+        if (raw !== null) return raw === "1";
+      } catch (_) {}
+      return true;
     }
 
     let enabledBacktests = loadSavedBacktests();
+    let autoOptEnabled = loadSavedAutoOpt();
+    let paramMode = autoOptEnabled ? "auto" : "default";
 
-    function saveEnabledBacktests() {
+    function savePreferences() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...enabledBacktests]));
+        localStorage.setItem(STORAGE_KEY_BT, JSON.stringify([...enabledBacktests]));
+        localStorage.setItem(STORAGE_KEY_AUTO, autoOptEnabled ? "1" : "0");
       } catch (_) {}
     }
 
@@ -267,6 +404,33 @@
       BACKTEST_IDS.forEach(id => {
         const cb = document.getElementById(`bt-check-${id}`);
         if (cb) cb.checked = enabledBacktests.has(id);
+      });
+      const autoCb = document.getElementById("auto-opt-toggle");
+      if (autoCb) autoCb.checked = autoOptEnabled;
+    }
+
+    function syncParamInputsFromState() {
+      document.getElementById("param-ma-fast").value = strategyParams.ma.fast;
+      document.getElementById("param-ma-slow").value = strategyParams.ma.slow;
+      document.getElementById("param-macd-fast").value = strategyParams.macd.fast;
+      document.getElementById("param-macd-slow").value = strategyParams.macd.slow;
+      document.getElementById("param-macd-sig").value = strategyParams.macd.signal;
+      document.getElementById("param-bb-win").value = strategyParams.bb.window;
+      document.getElementById("param-bb-std").value = strategyParams.bb.numStd;
+      document.getElementById("param-fee").value = strategyParams.feePct;
+
+      const labelMap = {
+        auto: { text: "自動最佳化", cls: "pill tag-auto" },
+        manual: { text: "手動調整", cls: "pill tag-manual" },
+        default: { text: "標準預設", cls: "pill" },
+      };
+      const tag = labelMap[paramMode] || labelMap.default;
+      ["ma", "macd", "bb"].forEach(k => {
+        const el = document.getElementById(`mode-tag-${k}`);
+        if (el) {
+          el.textContent = tag.text;
+          el.className = tag.cls;
+        }
       });
     }
 
@@ -288,38 +452,41 @@
       }
     }
 
-    // ---------- 前端即時指標與回測補算引擎 ----------
+    // ---------- 指標與回測計算核心 ----------
     function calcSMA(arr, win) {
+      const w = Math.max(2, Math.floor(win));
       return arr.map((_, i) => {
-        if (i + 1 < win) return null;
+        if (i + 1 < w) return null;
         let sum = 0;
-        for (let j = i - win + 1; j <= i; j++) sum += arr[j];
-        return roundN(sum / win, 2);
+        for (let j = i - w + 1; j <= i; j++) sum += arr[j];
+        return roundN(sum / w, 2);
       });
     }
 
     function calcBollinger(arr, win = 20, numStd = 2.0) {
+      const w = Math.max(2, Math.floor(win));
       const upper = [], mid = [], lower = [];
       for (let i = 0; i < arr.length; i++) {
-        if (i + 1 < win) {
+        if (i + 1 < w) {
           upper.push(null); mid.push(null); lower.push(null);
           continue;
         }
         let sum = 0;
-        for (let j = i - win + 1; j <= i; j++) sum += arr[j];
-        const mean = sum / win;
+        for (let j = i - w + 1; j <= i; j++) sum += arr[j];
+        const mean = sum / w;
         let sq = 0;
-        for (let j = i - win + 1; j <= i; j++) sq += Math.pow(arr[j] - mean, 2);
-        const std = Math.sqrt(sq / (win - 1));
+        for (let j = i - w + 1; j <= i; j++) sq += Math.pow(arr[j] - mean, 2);
+        const std = Math.sqrt(sq / (w - 1));
         mid.push(roundN(mean, 2));
         upper.push(roundN(mean + numStd * std, 2));
         lower.push(roundN(mean - numStd * std, 2));
       }
-      return { label: `布林(${win}日, ${numStd}σ)`, upper, mid, lower };
+      return { label: `布林(${w}日, ${roundN(numStd, 1)}σ)`, upper, mid, lower };
     }
 
     function calcEMA(arr, span) {
-      const alpha = 2 / (span + 1);
+      const s = Math.max(2, Math.floor(span));
+      const alpha = 2 / (s + 1);
       const out = [];
       arr.forEach((v, i) => {
         if (i === 0) out.push(v);
@@ -341,25 +508,10 @@
       };
     }
 
-    function buildEffectiveOverlays(detail) {
-      const closes = ((detail.history_1y && detail.history_1y.closes) || []).map(Number);
-      const ov = detail.overlays || {};
-      return {
-        ma: ov.ma || {
-          fast_label: "MA5",
-          slow_label: "MA20",
-          fast: calcSMA(closes, 5),
-          slow: calcSMA(closes, 20),
-        },
-        bollinger: ov.bollinger || calcBollinger(closes, 20, 2.0),
-        macd: ov.macd || calcMACD(closes, 12, 26, 9),
-      };
-    }
-
-    function finalizeBacktestResult(moduleId, title, prefix, firstPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, signals, trades) {
+    function finalizeBacktestResult(moduleId, title, prefix, paramSummary, firstPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, feeRate, signals, trades) {
       let finalEquity = equity;
       if (position === 1 && entryPrice > 0) {
-        const unrealizedRet = (lastPrice / entryPrice) - 1.0;
+        const unrealizedRet = ((lastPrice * (1 - feeRate)) / (entryPrice * (1 + feeRate))) - 1.0;
         finalEquity = equity * (1.0 + unrealizedRet);
         trades.push({
           buy_date: entryDate,
@@ -380,9 +532,13 @@
       return {
         module: moduleId,
         title,
-        source: "client",
+        paramSummary,
+        totalRetPct: roundN(totalRetPct, 2),
+        winRate: roundN(winRate, 1),
+        tradeCount: trades.length,
         badge: { text: `${prefix} ${signStr}`, tone },
         metrics: {
+          "套用參數": paramSummary,
           "策略最終收益率(%)": roundN(totalRetPct, 2),
           "買進持有報酬(%)": roundN(buyHoldPct, 2),
           "超額報酬(%)": roundN(totalRetPct - buyHoldPct, 2),
@@ -395,7 +551,7 @@
       };
     }
 
-    function runCrossoverBacktest(moduleId, title, prefix, dates, closes, fastArr, slowArr) {
+    function runCrossoverBacktest(moduleId, title, prefix, paramSummary, dates, closes, fastArr, slowArr, feeRate) {
       let position = 0, entryPrice = 0, entryDate = "", equity = 1.0;
       let prevFast = null, prevSlow = null, firstPrice = null;
       const signals = [], trades = [];
@@ -410,7 +566,7 @@
             position = 1; entryPrice = price; entryDate = d;
             signals.push({ date: d, type: "BUY", price: roundN(price, 2) });
           } else if (position === 1 && prevFast >= prevSlow && f < s) {
-            const ret = (price / entryPrice) - 1.0;
+            const ret = ((price * (1 - feeRate)) / (entryPrice * (1 + feeRate))) - 1.0;
             equity *= (1.0 + ret);
             signals.push({ date: d, type: "SELL", price: roundN(price, 2) });
             trades.push({
@@ -429,10 +585,10 @@
 
       const lastPrice = closes[closes.length - 1] || 0;
       const lastDate = dates[dates.length - 1] || "";
-      return finalizeBacktestResult(moduleId, title, prefix, firstPrice || lastPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, signals, trades);
+      return finalizeBacktestResult(moduleId, title, prefix, paramSummary, firstPrice || lastPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, feeRate, signals, trades);
     }
 
-    function runBollingerBacktest(dates, closes, bb) {
+    function runBollingerBacktest(dates, closes, bb, paramSummary, feeRate) {
       let position = 0, entryPrice = 0, entryDate = "", equity = 1.0;
       let firstPrice = null;
       const signals = [], trades = [];
@@ -446,7 +602,7 @@
           position = 1; entryPrice = price; entryDate = d;
           signals.push({ date: d, type: "BUY", price: roundN(price, 2) });
         } else if (position === 1 && price >= up) {
-          const ret = (price / entryPrice) - 1.0;
+          const ret = ((price * (1 - feeRate)) / (entryPrice * (1 + feeRate))) - 1.0;
           equity *= (1.0 + ret);
           signals.push({ date: d, type: "SELL", price: roundN(price, 2) });
           trades.push({
@@ -463,30 +619,322 @@
 
       const lastPrice = closes[closes.length - 1] || 0;
       const lastDate = dates[dates.length - 1] || "";
-      return finalizeBacktestResult("bollinger_backtest", `布林通道回測 ${bb.label.replace("布林", "")}`, "布林收益", firstPrice || lastPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, signals, trades);
+      return finalizeBacktestResult("bollinger_backtest", `布林通道回測`, "布林收益", paramSummary, firstPrice || lastPrice, lastPrice, lastDate, position, entryPrice, entryDate, equity, feeRate, signals, trades);
     }
 
-    function computeClientBacktest(moduleId, detail, overlays) {
+    // ---------- 自動化參數最佳化引擎（網格搜尋） ----------
+    function scoreCandidate(res, goal) {
+      if (goal === "winrate") {
+        // 優先找至少 2 筆交易且勝率最高者，同勝率比最終收益率
+        const tier = res.tradeCount >= 2 ? 2 : (res.tradeCount >= 1 ? 1 : 0);
+        return tier * 100000 + res.winRate * 100 + res.totalRetPct;
+      }
+      // 最高最終收益率（至少要有 1 筆觸發交易）
+      const tier = res.tradeCount >= 1 ? 1 : 0;
+      return tier * 100000 + res.totalRetPct * 100 + res.winRate;
+    }
+
+    function runAutoOptimizationForStock(detail, goal, feeRate) {
       const dates = ((detail.history_1y && detail.history_1y.dates) || []).map(normDate);
       const closes = ((detail.history_1y && detail.history_1y.closes) || []).map(Number);
 
+      // 1. MA 交叉最佳化
+      const fastList = [3, 5, 8, 10, 12, 15];
+      const slowList = [15, 20, 30, 40, 50, 60];
+      const smaCache = new Map();
+      [...new Set([...fastList, ...slowList])].forEach(w => smaCache.set(w, calcSMA(closes, w)));
+
+      const defMaRes = runCrossoverBacktest("signal_backtest", "MA", "策略收益", "5/20", dates, closes, smaCache.get(5), smaCache.get(20), feeRate);
+      let bestMa = { params: { ...DEFAULT_PARAMS.ma }, res: defMaRes, score: -Infinity, tested: 0 };
+
+      for (const f of fastList) {
+        for (const s of slowList) {
+          if (s - f < 5) continue;
+          bestMa.tested++;
+          const r = runCrossoverBacktest("signal_backtest", "MA", "策略收益", `${f}/${s}`, dates, closes, smaCache.get(f), smaCache.get(s), feeRate);
+          const sc = scoreCandidate(r, goal);
+          if (sc > bestMa.score) {
+            bestMa = { params: { fast: f, slow: s }, res: r, score: sc, tested: bestMa.tested };
+          }
+        }
+      }
+
+      // 2. MACD 最佳化
+      const mFastList = [6, 8, 10, 12, 15];
+      const mSlowList = [18, 21, 26, 30, 35];
+      const mSigList = [5, 7, 9, 12];
+      const emaCache = new Map();
+      [...new Set([...mFastList, ...mSlowList])].forEach(w => emaCache.set(w, calcEMA(closes, w)));
+
+      const defMcData = calcMACD(closes, 12, 26, 9);
+      const defMcRes = runCrossoverBacktest("macd_backtest", "MACD", "MACD收益", "12,26,9", dates, closes, defMcData.dif, defMcData.dea, feeRate);
+      let bestMc = { params: { ...DEFAULT_PARAMS.macd }, res: defMcRes, score: -Infinity, tested: 0 };
+
+      for (const f of mFastList) {
+        for (const s of mSlowList) {
+          if (f >= s) continue;
+          const ef = emaCache.get(f);
+          const es = emaCache.get(s);
+          const difRaw = ef.map((v, i) => v - es[i]);
+          for (const sg of mSigList) {
+            bestMc.tested++;
+            const deaRaw = calcEMA(difRaw, sg);
+            const r = runCrossoverBacktest("macd_backtest", "MACD", "MACD收益", `${f},${s},${sg}`, dates, closes, difRaw, deaRaw, feeRate);
+            const sc = scoreCandidate(r, goal);
+            if (sc > bestMc.score) {
+              bestMc = { params: { fast: f, slow: s, signal: sg }, res: r, score: sc, tested: bestMc.tested };
+            }
+          }
+        }
+      }
+
+      // 3. 布林通道最佳化
+      const bbWinList = [10, 15, 20, 25, 30];
+      const bbStdList = [1.2, 1.5, 1.8, 2.0, 2.2, 2.5];
+      const defBbRes = runBollingerBacktest(dates, closes, calcBollinger(closes, 20, 2.0), "20日/2σ", feeRate);
+      let bestBb = { params: { ...DEFAULT_PARAMS.bb }, res: defBbRes, score: -Infinity, tested: 0 };
+
+      for (const w of bbWinList) {
+        for (const st of bbStdList) {
+          bestBb.tested++;
+          const bbObj = calcBollinger(closes, w, st);
+          const r = runBollingerBacktest(dates, closes, bbObj, `${w}日/${st}σ`, feeRate);
+          const sc = scoreCandidate(r, goal);
+          if (sc > bestBb.score) {
+            bestBb = { params: { window: w, numStd: st }, res: r, score: sc, tested: bestBb.tested };
+          }
+        }
+      }
+
+      return {
+        ma: { ...bestMa, defaultRet: defMaRes.totalRetPct },
+        macd: { ...bestMc, defaultRet: defMcRes.totalRetPct },
+        bb: { ...bestBb, defaultRet: defBbRes.totalRetPct },
+      };
+    }
+
+    function updateAutoParamNotes() {
+      const m = autoOptSummary.ma;
+      const mc = autoOptSummary.macd;
+      const b = autoOptSummary.bb;
+
+      if (m) {
+        document.getElementById("auto-note-ma").innerHTML =
+          `自動推薦 <strong>${m.params.fast}/${m.params.slow}</strong>（掃描 ${m.tested} 組）｜收益 <strong class="${clsChg(m.res.totalRetPct)}">${fmtSign(m.res.totalRetPct)}</strong> vs 預設 ${fmtSign(m.defaultRet)}`;
+      }
+      if (mc) {
+        document.getElementById("auto-note-macd").innerHTML =
+          `自動推薦 <strong>${mc.params.fast},${mc.params.slow},${mc.params.signal}</strong>（掃描 ${mc.tested} 組）｜收益 <strong class="${clsChg(mc.res.totalRetPct)}">${fmtSign(mc.res.totalRetPct)}</strong> vs 預設 ${fmtSign(mc.defaultRet)}`;
+      }
+      if (b) {
+        document.getElementById("auto-note-bb").innerHTML =
+          `自動推薦 <strong>${b.params.window}日/${b.params.numStd}σ</strong>（掃描 ${b.tested} 組）｜收益 <strong class="${clsChg(b.res.totalRetPct)}">${fmtSign(b.res.totalRetPct)}</strong> vs 預設 ${fmtSign(b.defaultRet)}`;
+      }
+    }
+
+    function buildOverlaysFromParams(detail, params) {
+      const closes = ((detail.history_1y && detail.history_1y.closes) || []).map(Number);
+      return {
+        ma: {
+          fast_label: `MA${params.ma.fast}`,
+          slow_label: `MA${params.ma.slow}`,
+          fast: calcSMA(closes, params.ma.fast),
+          slow: calcSMA(closes, params.ma.slow),
+        },
+        bollinger: calcBollinger(closes, params.bb.window, params.bb.numStd),
+        macd: calcMACD(closes, params.macd.fast, params.macd.slow, params.macd.signal),
+      };
+    }
+
+    function computeActiveBacktest(moduleId, detail, overlays, params) {
+      const dates = ((detail.history_1y && detail.history_1y.dates) || []).map(normDate);
+      const closes = ((detail.history_1y && detail.history_1y.closes) || []).map(Number);
+      const feeRate = Math.max(0, Number(params.feePct) || 0) / 100.0;
+
       if (moduleId === "signal_backtest") {
-        const ma = overlays.ma;
-        return runCrossoverBacktest("signal_backtest", `買賣點回測 (${ma.fast_label}/${ma.slow_label})`, "策略收益", dates, closes, ma.fast, ma.slow);
+        const pStr = `${overlays.ma.fast_label} / ${overlays.ma.slow_label}`;
+        return runCrossoverBacktest("signal_backtest", `MA 交叉 (${params.ma.fast}/${params.ma.slow})`, "策略收益", pStr, dates, closes, overlays.ma.fast, overlays.ma.slow, feeRate);
       }
       if (moduleId === "macd_backtest") {
-        const mc = overlays.macd;
-        return runCrossoverBacktest("macd_backtest", `${mc.label} 回測`, "MACD收益", dates, closes, mc.dif, mc.dea);
+        const pStr = `${params.macd.fast},${params.macd.slow},${params.macd.signal}`;
+        return runCrossoverBacktest("macd_backtest", `MACD (${pStr})`, "MACD收益", pStr, dates, closes, overlays.macd.dif, overlays.macd.dea, feeRate);
       }
       if (moduleId === "bollinger_backtest") {
-        return runBollingerBacktest(dates, closes, overlays.bollinger);
+        const pStr = `${params.bb.window}日, ${params.bb.numStd}σ`;
+        return runBollingerBacktest(dates, closes, overlays.bollinger, pStr, feeRate);
       }
       return null;
     }
 
-    // ---------- 頁面資料載入與互動 ----------
+    // ---------- 頁面事件與渲染 ----------
+    function updateOverlayLabels(overlays) {
+      const ma = overlays && overlays.ma;
+      const bb = overlays && overlays.bollinger;
+      const mc = overlays && overlays.macd;
+      document.getElementById("label-ma").textContent = ma ? `${ma.fast_label} / ${ma.slow_label}` : "均線 MA5 / MA20";
+      document.getElementById("label-bb").textContent = bb ? bb.label : "布林上下軌";
+      document.getElementById("label-macd").textContent = mc ? mc.label : "MACD 副圖";
+    }
+
+    function recomputeAndRender(preferredModule = null) {
+      if (!currentDetail) return;
+
+      currentOverlays = buildOverlaysFromParams(currentDetail, strategyParams);
+      updateOverlayLabels(currentOverlays);
+
+      const rawModels = currentDetail.models || [];
+      const baseModels = rawModels.filter(m => !BACKTEST_IDS.includes(m.module));
+
+      const activeBtModels = [];
+      BACKTEST_IDS.forEach(id => {
+        if (!enabledBacktests.has(id)) return;
+        const computed = computeActiveBacktest(id, currentDetail, currentOverlays, strategyParams);
+        if (computed) activeBtModels.push(computed);
+      });
+
+      resolvedModels = [...baseModels, ...activeBtModels];
+
+      const modeTagHtml = paramMode === "auto"
+        ? `<span class="pill tag-auto">自動最佳化</span>`
+        : (paramMode === "manual" ? `<span class="pill tag-manual">手動參數</span>` : "");
+
+      document.getElementById("detail-models").innerHTML = resolvedModels.map(m => {
+        const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
+          `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
+        ).join("");
+        const errHint = m.error ? `<div style="color:#E11D48;font-size:0.82rem;margin-top:6px;">${m.error}</div>` : "";
+        const isBt = BACKTEST_IDS.includes(m.module);
+        return `
+          <div class="sub-card">
+            <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span> ${isBt ? modeTagHtml : ""}</h3>
+            ${rows}${errHint}
+          </div>`;
+      }).join("");
+
+      if (activeBtModels.length > 0) {
+        const target = (preferredModule && activeBtModels.some(m => m.module === preferredModule))
+          ? preferredModule
+          : (activeBtModels.some(m => m.module === activeModule) ? activeModule : activeBtModels[0].module);
+        selectStrategy(target);
+      } else {
+        activeModule = null;
+        document.getElementById("strategy-tabs").innerHTML = "";
+        document.getElementById("trade-section").classList.add("hidden");
+        refreshCharts();
+        setStatus("尚未勾選任何回測模組（目前僅顯示收盤價）。請勾選上方任一策略即可自動載入買賣點與收益率。", "warn");
+      }
+    }
+
+    function applyAutoOptimization() {
+      if (!currentDetail) return;
+      const goal = document.getElementById("opt-goal").value;
+      const feeRate = Math.max(0, Number(strategyParams.feePct) || 0) / 100.0;
+      autoOptSummary = runAutoOptimizationForStock(currentDetail, goal, feeRate);
+      updateAutoParamNotes();
+
+      if (autoOptEnabled) {
+        strategyParams.ma = { ...autoOptSummary.ma.params };
+        strategyParams.macd = { ...autoOptSummary.macd.params };
+        strategyParams.bb = { ...autoOptSummary.bb.params };
+        paramMode = "auto";
+      }
+      syncParamInputsFromState();
+      recomputeAndRender();
+    }
+
+    function onAutoOptToggle() {
+      autoOptEnabled = document.getElementById("auto-opt-toggle").checked;
+      savePreferences();
+      if (autoOptEnabled) {
+        applyAutoOptimization();
+      } else {
+        paramMode = "manual";
+        syncParamInputsFromState();
+        recomputeAndRender();
+      }
+    }
+
+    function triggerAutoOptimizeNow() {
+      autoOptEnabled = true;
+      document.getElementById("auto-opt-toggle").checked = true;
+      savePreferences();
+      applyAutoOptimization();
+    }
+
+    function onOptGoalChange() {
+      if (!currentDetail) return;
+      applyAutoOptimization();
+    }
+
+    function onFeeChange() {
+      const feeVal = Math.max(0, Number(document.getElementById("param-fee").value) || 0);
+      strategyParams.feePct = roundN(feeVal, 3);
+      if (!currentDetail) return;
+      if (autoOptEnabled) {
+        applyAutoOptimization();
+      } else {
+        recomputeAndRender();
+      }
+    }
+
+    function onManualParamChange() {
+      const maFast = Math.max(2, Math.floor(Number(document.getElementById("param-ma-fast").value) || 5));
+      let maSlow = Math.max(5, Math.floor(Number(document.getElementById("param-ma-slow").value) || 20));
+      if (maSlow <= maFast) maSlow = maFast + 1;
+
+      const mcFast = Math.max(3, Math.floor(Number(document.getElementById("param-macd-fast").value) || 12));
+      let mcSlow = Math.max(6, Math.floor(Number(document.getElementById("param-macd-slow").value) || 26));
+      if (mcSlow <= mcFast) mcSlow = mcFast + 1;
+      const mcSig = Math.max(2, Math.floor(Number(document.getElementById("param-macd-sig").value) || 9));
+
+      const bbWin = Math.max(5, Math.floor(Number(document.getElementById("param-bb-win").value) || 20));
+      const bbStd = Math.max(0.5, roundN(Number(document.getElementById("param-bb-std").value) || 2.0, 1));
+
+      strategyParams.ma = { fast: maFast, slow: maSlow };
+      strategyParams.macd = { fast: mcFast, slow: mcSlow, signal: mcSig };
+      strategyParams.bb = { window: bbWin, numStd: bbStd };
+
+      autoOptEnabled = false;
+      paramMode = "manual";
+      document.getElementById("auto-opt-toggle").checked = false;
+      savePreferences();
+      syncParamInputsFromState();
+      recomputeAndRender();
+    }
+
+    function resetDefaultParams() {
+      autoOptEnabled = false;
+      paramMode = "default";
+      strategyParams = {
+        ma: { ...DEFAULT_PARAMS.ma },
+        macd: { ...DEFAULT_PARAMS.macd },
+        bb: { ...DEFAULT_PARAMS.bb },
+        feePct: strategyParams.feePct,
+      };
+      document.getElementById("auto-opt-toggle").checked = false;
+      savePreferences();
+      syncParamInputsFromState();
+      recomputeAndRender();
+    }
+
+    function onBacktestCheckChange(moduleId) {
+      const cb = document.getElementById(`bt-check-${moduleId}`);
+      if (cb && cb.checked) {
+        enabledBacktests.add(moduleId);
+        savePreferences();
+        recomputeAndRender(moduleId);
+      } else {
+        enabledBacktests.delete(moduleId);
+        savePreferences();
+        recomputeAndRender();
+      }
+    }
+
     async function init() {
       const metaEl = document.getElementById("updated-at");
+      syncBacktestCheckboxes();
+      syncParamInputsFromState();
+
       try {
         const data = await fetchJsonWithTimeout(`./data/summary.json?t=${Date.now()}`);
         metaEl.textContent = `最後更新：${data.updated_at || "未知"}`;
@@ -527,80 +975,6 @@
       } catch (err) {
         metaEl.textContent = "載入失敗";
         showGlobalAlert(`無法讀取 ./data/summary.json：${err.message}。請確認 GitHub Actions 已成功執行並提交 docs/data/summary.json。`);
-      }
-    }
-
-    function updateOverlayLabels(overlays) {
-      const ma = overlays && overlays.ma;
-      const bb = overlays && overlays.bollinger;
-      const mc = overlays && overlays.macd;
-      document.getElementById("label-ma").textContent = ma ? `${ma.fast_label} / ${ma.slow_label}` : "均線 MA5 / MA20";
-      document.getElementById("label-bb").textContent = bb ? bb.label : "布林上下軌";
-      document.getElementById("label-macd").textContent = mc ? mc.label : "MACD 副圖";
-    }
-
-    function rebuildDetailModels(preferredModule = null) {
-      if (!currentDetail) return;
-
-      // 保留原本 JSON 中的非回測數學模型（例如 trend_ma, volatility_mdd, monte_carlo_gbm, dist_shift）
-      const rawModels = currentDetail.models || [];
-      const baseModels = rawModels.filter(m => !BACKTEST_IDS.includes(m.module));
-      const backendBtMap = new Map(
-        rawModels.filter(m => BACKTEST_IDS.includes(m.module) && Array.isArray(m.signals)).map(m => [m.module, m])
-      );
-
-      // 依使用者在頁面上勾選的回測模組動態組裝（後端已有就直讀，沒有就即時前端補算）
-      const activeBtModels = [];
-      BACKTEST_IDS.forEach(id => {
-        if (!enabledBacktests.has(id)) return;
-        if (backendBtMap.has(id)) {
-          activeBtModels.push({ ...backendBtMap.get(id), source: "backend" });
-        } else {
-          const computed = computeClientBacktest(id, currentDetail, currentOverlays);
-          if (computed) activeBtModels.push(computed);
-        }
-      });
-
-      resolvedModels = [...baseModels, ...activeBtModels];
-
-      // 渲染模型卡片
-      document.getElementById("detail-models").innerHTML = resolvedModels.map(m => {
-        const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
-          `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
-        ).join("");
-        const errHint = m.error ? `<div style="color:#E11D48;font-size:0.82rem;margin-top:6px;">${m.error}</div>` : "";
-        const srcTag = m.source === "client" ? `<span class="pill tag-live">頁面即時載入</span>` : "";
-        return `
-          <div class="sub-card">
-            <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span> ${srcTag}</h3>
-            ${rows}${errHint}
-          </div>`;
-      }).join("");
-
-      if (activeBtModels.length > 0) {
-        const target = (preferredModule && activeBtModels.some(m => m.module === preferredModule))
-          ? preferredModule
-          : (activeBtModels.some(m => m.module === activeModule) ? activeModule : activeBtModels[0].module);
-        selectStrategy(target);
-      } else {
-        activeModule = null;
-        document.getElementById("strategy-tabs").innerHTML = "";
-        document.getElementById("trade-section").classList.add("hidden");
-        refreshCharts();
-        setStatus("尚未勾選任何回測模組（目前僅顯示收盤價）。請勾選上方任一策略即可自動載入買賣點與收益率。", "warn");
-      }
-    }
-
-    function onBacktestCheckChange(moduleId) {
-      const cb = document.getElementById(`bt-check-${moduleId}`);
-      if (cb && cb.checked) {
-        enabledBacktests.add(moduleId);
-        saveEnabledBacktests();
-        rebuildDetailModels(moduleId);
-      } else {
-        enabledBacktests.delete(moduleId);
-        saveEnabledBacktests();
-        rebuildDetailModels();
       }
     }
 
@@ -890,11 +1264,11 @@
       renderMacdChart(currentDetail.history_1y, active ? active.signals : [], currentOverlays && currentOverlays.macd, opts.showMACD);
 
       if (active) {
-        const modeText = active.source === "client" ? "頁面即時運算" : "後端排程資料";
+        const modeDesc = paramMode === "auto" ? "自動最佳化參數" : (paramMode === "manual" ? "手動自訂參數" : "標準預設參數");
         if (stats.rawCount === 0) {
-          setStatus(`「${active.title}」（${modeText}）近 1 年區間內未觸發任何買賣訊號。`, "warn");
+          setStatus(`「${active.title}」（${modeDesc}）近 1 年區間內未觸發任何買賣訊號。`, "warn");
         } else {
-          setStatus(`「${active.title}」（${modeText}）已標示買進 ${stats.buyCount} 點（紅▲）、賣出 ${stats.sellCount} 點（綠▼），策略最終收益：${active.badge.text}。`, "ok");
+          setStatus(`「${active.title}」（${modeDesc}：${active.paramSummary}）已標示買進 ${stats.buyCount} 點（紅▲）、賣出 ${stats.sellCount} 點（綠▼），策略最終收益：${active.badge.text}。`, "ok");
         }
       }
     }
@@ -954,18 +1328,10 @@
       }
 
       const d = currentDetail;
-      currentOverlays = buildEffectiveOverlays(d);
-      document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與買賣點明細（基準日 ${d.last_date}）`;
-      updateOverlayLabels(currentOverlays);
+      document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與自動化策略參數（基準日 ${d.last_date}）`;
 
-      // 若該股 JSON 原本就掛載了後端回測模組，先合併到勾選狀態
-      (d.models || []).forEach(m => {
-        if (BACKTEST_IDS.includes(m.module) && Array.isArray(m.signals)) {
-          enabledBacktests.add(m.module);
-        }
-      });
       syncBacktestCheckboxes();
-      rebuildDetailModels();
+      applyAutoOptimization();
 
       panel.scrollIntoView({ behavior: "smooth" });
     }
