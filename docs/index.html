@@ -6,7 +6,7 @@
   <title>Stock Pulse Board｜模組化量化分析看板</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -57,11 +57,17 @@
     .bar-wrap { width: 120px; height: 8px; background: #E4E4E7; border: 1.5px solid var(--ink); margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--accent); }
     .bar-fill.y1 { background: var(--blue); }
+    .diag-bar {
+      padding: 8px 12px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 700;
+      border: 2px solid var(--ink); background: #FEF08A;
+    }
+    .diag-bar.ok { background: #DCFCE7; }
+    .diag-bar.err { background: #FFE4E6; }
     .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 14px; }
     .sub-card { border: 2px solid var(--ink); padding: 14px; background: #FAF8F5; }
     .sub-card h3 { margin: 0 0 10px; font-size: 1rem; }
     .kv { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #D4D4D8; font-size: 0.88rem; }
-    .chart-box { border: 2px solid var(--ink); background: #FFFFFF; padding: 14px; margin: 16px 0; height: 340px; }
+    .chart-box { border: 2px solid var(--ink); background: #FFFFFF; padding: 14px; margin: 16px 0; height: 360px; }
     .trade-box { margin-top: 20px; }
     .trade-box h3 { margin: 0 0 10px; }
     .hidden { display: none; }
@@ -97,6 +103,7 @@
 
     <section id="detail-panel" class="card hidden">
       <h2 id="detail-title" style="margin-top:0;"></h2>
+      <div id="signal-status" class="diag-bar hidden"></div>
       <div id="strategy-tabs" style="margin-bottom: 10px;"></div>
       <div class="chart-box">
         <canvas id="price-chart"></canvas>
@@ -128,12 +135,19 @@
   <script>
     const fmtSign = (n) => (n > 0 ? `+${n}%` : `${n}%`);
     const clsChg = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
+    const normDate = (s) => String(s || "").trim().slice(0, 10);
     let priceChart = null;
     let currentDetail = null;
 
+    function setStatus(text, level = "warn") {
+      const el = document.getElementById("signal-status");
+      el.textContent = text;
+      el.className = "diag-bar" + (level === "ok" ? " ok" : level === "err" ? " err" : "");
+    }
+
     async function init() {
       try {
-        const res = await fetch("./data/summary.json");
+        const res = await fetch(`./data/summary.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("尚未產出 summary.json");
         const data = await res.json();
         document.getElementById("updated-at").textContent = `最後更新：${data.updated_at}`;
@@ -171,18 +185,34 @@
     }
 
     function renderChart(history, signals) {
-      const dates = history.dates;
-      const closes = history.closes;
+      const dates = (history?.dates || []).map(normDate);
+      const closes = (history?.closes || []).map(Number);
 
       const buyMap = new Map();
       const sellMap = new Map();
+      let buyCount = 0;
+      let sellCount = 0;
+
       (signals || []).forEach(sig => {
-        if (sig.type === "BUY") buyMap.set(sig.date, sig.price);
-        if (sig.type === "SELL") sellMap.set(sig.date, sig.price);
+        const d = normDate(sig.date);
+        const p = Number(sig.price);
+        const t = String(sig.type || "").toUpperCase();
+        if (!Number.isFinite(p)) return;
+        if (t === "BUY") {
+          buyMap.set(d, p);
+        } else if (t === "SELL") {
+          sellMap.set(d, p);
+        }
       });
 
-      const buyPoints = dates.map(d => buyMap.has(d) ? buyMap.get(d) : null);
-      const sellPoints = dates.map(d => sellMap.has(d) ? sellMap.get(d) : null);
+      const buyPoints = dates.map(d => {
+        if (buyMap.has(d)) { buyCount++; return buyMap.get(d); }
+        return null;
+      });
+      const sellPoints = dates.map(d => {
+        if (sellMap.has(d)) { sellCount++; return sellMap.get(d); }
+        return null;
+      });
 
       const ctx = document.getElementById("price-chart").getContext("2d");
       if (priceChart) priceChart.destroy();
@@ -198,26 +228,36 @@
               borderColor: "#18181B",
               borderWidth: 2,
               pointRadius: 0,
-              tension: 0.1
+              pointHoverRadius: 4,
+              tension: 0.1,
+              order: 2
             },
             {
-              label: "買進點 (BUY)",
+              label: `買進點 (BUY: ${buyCount})`,
               data: buyPoints,
-              borderColor: "#E11D48",
+              borderColor: "#FFFFFF",
+              borderWidth: 1.5,
               backgroundColor: "#E11D48",
               pointStyle: "triangle",
-              pointRadius: 8,
-              showLine: false
+              pointRadius: 9,
+              pointHoverRadius: 12,
+              showLine: false,
+              spanGaps: false,
+              order: 1
             },
             {
-              label: "賣出點 (SELL)",
+              label: `賣出點 (SELL: ${sellCount})`,
               data: sellPoints,
-              borderColor: "#059669",
+              borderColor: "#FFFFFF",
+              borderWidth: 1.5,
               backgroundColor: "#059669",
               pointStyle: "triangle",
-              rotation: 180,
-              pointRadius: 8,
-              showLine: false
+              pointRotation: 180,
+              pointRadius: 9,
+              pointHoverRadius: 12,
+              showLine: false,
+              spanGaps: false,
+              order: 1
             }
           ]
         },
@@ -233,6 +273,8 @@
           }
         }
       });
+
+      return { buyCount, sellCount, rawCount: (signals || []).length };
     }
 
     function selectStrategy(moduleName) {
@@ -248,7 +290,17 @@
         return `<button class="pill" style="${style}" onclick="selectStrategy('${m.module}')">${m.title}（${m.badge.text}）</button>`;
       }).join("");
 
-      renderChart(currentDetail.history_1y, active ? active.signals : []);
+      const stats = renderChart(currentDetail.history_1y, active ? active.signals : []);
+
+      if (active) {
+        if (stats.rawCount === 0) {
+          setStatus(`「${active.title}」已正常載入，但近 1 年區間內沒有觸發任何買賣訊號（signals 為空）。`, "warn");
+        } else if (stats.buyCount === 0 && stats.sellCount === 0) {
+          setStatus(`「${active.title}」有 ${stats.rawCount} 筆訊號，但日期未能與走勢圖 history_1y 對齊。`, "err");
+        } else {
+          setStatus(`「${active.title}」圖表已標示：買進 ${stats.buyCount} 點（紅▲）、賣出 ${stats.sellCount} 點（綠▼）。`, "ok");
+        }
+      }
 
       const tradeSection = document.getElementById("trade-section");
       const tradeBody = document.getElementById("trade-body");
@@ -270,32 +322,48 @@
     }
 
     async function loadDetail(symbol) {
-      const res = await fetch(`./data/details/${symbol}.json`);
-      currentDetail = await res.json();
-      const d = currentDetail;
-
       const panel = document.getElementById("detail-panel");
       panel.classList.remove("hidden");
+
+      try {
+        const res = await fetch(`./data/details/${encodeURIComponent(symbol)}.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`無法讀取 ${symbol}.json (HTTP ${res.status})`);
+        currentDetail = await res.json();
+      } catch (err) {
+        setStatus(`讀取明細檔失敗：${err.message}，請確認 GitHub Actions 已產生 docs/data/details/${symbol}.json`, "err");
+        return;
+      }
+
+      const d = currentDetail;
       document.getElementById("detail-title").textContent = `${d.symbol} ${d.name}｜專屬數學模型與買賣點明細（基準日 ${d.last_date}）`;
 
-      document.getElementById("detail-models").innerHTML = d.models.map(m => {
+      document.getElementById("detail-models").innerHTML = (d.models || []).map(m => {
         const rows = Object.entries(m.metrics || {}).map(([k, v]) =>
           `<div class="kv"><span>${k}</span><strong class="mono">${v}</strong></div>`
         ).join("");
+        const errHint = m.error ? `<div style="color:#E11D48;font-size:0.82rem;margin-top:6px;">${m.error}</div>` : "";
         return `
           <div class="sub-card">
             <h3>${m.title} <span class="pill ${m.badge.tone}">${m.badge.text}</span></h3>
-            ${rows}
+            ${rows}${errHint}
           </div>`;
       }).join("");
 
       const btModels = (d.models || []).filter(m => Array.isArray(m.signals));
+      const unregistered = (d.models || []).filter(m => m.error);
+
       if (btModels.length > 0) {
         selectStrategy(btModels[0].module);
       } else {
         document.getElementById("strategy-tabs").innerHTML = "";
         renderChart(d.history_1y, []);
         document.getElementById("trade-section").classList.add("hidden");
+
+        if (unregistered.length > 0) {
+          setStatus(`偵測到未登錄模組（${unregistered.map(m => m.module).join(", ")}），請檢查 scripts/models/__init__.py 是否已匯入對應檔案並重跑 Actions。`, "err");
+        } else {
+          setStatus(`此檔股票的 JSON 尚未包含任何回測模組（signals）。請在 config/stocks.json 的 modules 加入 "signal_backtest"、"macd_backtest" 或 "bollinger_backtest"，並手動重跑 GitHub Actions。`, "warn");
+        }
       }
 
       panel.scrollIntoView({ behavior: "smooth" });
