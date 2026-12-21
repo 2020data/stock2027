@@ -18,8 +18,10 @@
       "symbol": "2330.TW",
       "name": "台積電",
       "group": "半導體權值",
-      "modules": ["trend_ma", "volatility_mdd", "dist_shift"],
-      "params": {}
+      "modules": ["trend_ma", "volatility_mdd", "dist_shift", "signal_backtest"],
+      "params": {
+        "signal_backtest": { "fast_ma": 5, "slow_ma": 20 }
+      }
     },
     {
       "symbol": "2317.TW",
