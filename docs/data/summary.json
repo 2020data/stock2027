@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 00:43:07 (UTC+8)",
+  "updated_at": "2026-12-31 00:25:47 (UTC+8)",
   "color_mode": "TW",
   "stocks": [
     {
@@ -7,31 +7,31 @@
       "name": "元大台灣50",
       "group": "指數核心",
       "status": "ok",
-      "last_date": "2026-12-28",
-      "last_close": 88.85,
-      "daily_chg_pct": -0.45,
+      "last_date": "2026-12-29",
+      "last_close": 90.8,
+      "daily_chg_pct": 2.19,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 116.5,
           "low": 84.45,
-          "return_pct": -14.42,
-          "percentile": 13.7,
-          "ann_vol_pct": 40.61,
+          "return_pct": -12.54,
+          "percentile": 19.8,
+          "ann_vol_pct": 40.58,
           "mdd_pct": -27.51,
-          "from_high_pct": -23.73
+          "from_high_pct": -22.06
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 116.5,
           "low": 63.85,
-          "return_pct": 38.93,
-          "percentile": 47.5,
-          "ann_vol_pct": 36.4,
+          "return_pct": 41.98,
+          "percentile": 51.2,
+          "ann_vol_pct": 36.39,
           "mdd_pct": -27.51,
-          "from_high_pct": -23.73
+          "from_high_pct": -22.06
         },
         "vol_ratio_6m_1y": 1.12,
         "vol_status": {
@@ -45,11 +45,11 @@
           "tone": "negative"
         },
         {
-          "text": "夏普中性 1.14",
-          "tone": "neutral"
+          "text": "夏普優良 1.23",
+          "tone": "positive"
         },
         {
-          "text": "GBM 60日中位 +7.3%",
+          "text": "GBM 60日中位 +8.2%",
           "tone": "positive"
         },
         {
@@ -63,31 +63,31 @@
       "name": "台積電",
       "group": "半導體權值",
       "status": "ok",
-      "last_date": "2026-12-28",
-      "last_close": 2120.0,
-      "daily_chg_pct": 0.0,
+      "last_date": "2026-12-29",
+      "last_close": 2140.0,
+      "daily_chg_pct": 0.94,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 2576.46,
           "low": 1993.4,
-          "return_pct": -9.99,
-          "percentile": 21.7,
-          "ann_vol_pct": 38.93,
+          "return_pct": -9.14,
+          "percentile": 25.1,
+          "ann_vol_pct": 38.8,
           "mdd_pct": -22.63,
-          "from_high_pct": -17.72
+          "from_high_pct": -16.94
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 2576.46,
           "low": 1501.62,
-          "return_pct": 40.26,
-          "percentile": 57.5,
-          "ann_vol_pct": 36.7,
+          "return_pct": 41.58,
+          "percentile": 59.4,
+          "ann_vol_pct": 36.63,
           "mdd_pct": -22.63,
-          "from_high_pct": -17.72
+          "from_high_pct": -16.94
         },
         "vol_ratio_6m_1y": 1.06,
         "vol_status": {
@@ -97,19 +97,19 @@
       },
       "badges": [
         {
-          "text": "均線空頭",
-          "tone": "negative"
+          "text": "均線糾結",
+          "tone": "neutral"
         },
         {
-          "text": "夏普中性 1.17",
-          "tone": "neutral"
+          "text": "夏普優良 1.25",
+          "tone": "positive"
         },
         {
           "text": "分佈顯著偏移",
           "tone": "warning"
         },
         {
-          "text": "MACD收益 +2.9%",
+          "text": "MACD收益 +3.8%",
           "tone": "positive"
         }
       ]
@@ -119,31 +119,31 @@
       "name": "鴻海",
       "group": "電子代工",
       "status": "ok",
-      "last_date": "2026-12-28",
-      "last_close": 223.0,
-      "daily_chg_pct": -0.89,
+      "last_date": "2026-12-29",
+      "last_close": 229.0,
+      "daily_chg_pct": 2.69,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 270.0,
           "low": 206.0,
-          "return_pct": -6.84,
-          "percentile": 26.6,
-          "ann_vol_pct": 41.64,
+          "return_pct": -4.33,
+          "percentile": 35.9,
+          "ann_vol_pct": 41.65,
           "mdd_pct": -23.7,
-          "from_high_pct": -17.41
+          "from_high_pct": -15.19
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 300.06,
           "low": 182.08,
-          "return_pct": -0.59,
-          "percentile": 34.7,
-          "ann_vol_pct": 41.38,
+          "return_pct": 2.09,
+          "percentile": 39.8,
+          "ann_vol_pct": 41.39,
           "mdd_pct": -31.35,
-          "from_high_pct": -25.68
+          "from_high_pct": -23.68
         },
         "vol_ratio_6m_1y": 1.01,
         "vol_status": {
@@ -157,11 +157,11 @@
           "tone": "neutral"
         },
         {
-          "text": "GBM 60日中位 -1.6%",
+          "text": "GBM 60日中位 -0.4%",
           "tone": "neutral"
         },
         {
-          "text": "策略收益 -16.1%",
+          "text": "策略收益 -13.9%",
           "tone": "negative"
         }
       ]
@@ -171,33 +171,33 @@
       "name": "群聯",
       "group": "記憶體控制IC",
       "status": "ok",
-      "last_date": "2026-12-28",
-      "last_close": 1650.0,
-      "daily_chg_pct": 2.48,
+      "last_date": "2026-12-29",
+      "last_close": 1785.0,
+      "daily_chg_pct": 8.18,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 2288.53,
           "low": 1266.61,
-          "return_pct": -25.98,
-          "percentile": 37.5,
-          "ann_vol_pct": 72.97,
+          "return_pct": -19.92,
+          "percentile": 50.7,
+          "ann_vol_pct": 73.63,
           "mdd_pct": -44.65,
-          "from_high_pct": -27.9
+          "from_high_pct": -22.0
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 2743.47,
           "low": 1266.61,
-          "return_pct": 29.26,
-          "percentile": 26.0,
-          "ann_vol_pct": 79.32,
+          "return_pct": 39.84,
+          "percentile": 35.1,
+          "ann_vol_pct": 79.57,
           "mdd_pct": -53.83,
-          "from_high_pct": -39.86
+          "from_high_pct": -34.94
         },
-        "vol_ratio_6m_1y": 0.92,
+        "vol_ratio_6m_1y": 0.93,
         "vol_status": {
           "label": "波動穩定",
           "tone": "neutral"
@@ -209,7 +209,7 @@
           "tone": "neutral"
         },
         {
-          "text": "夏普中性 0.93",
+          "text": "夏普中性 1.03",
           "tone": "neutral"
         },
         {
@@ -217,7 +217,7 @@
           "tone": "warning"
         },
         {
-          "text": "MACD收益 +54.0%",
+          "text": "MACD收益 +66.6%",
           "tone": "positive"
         }
       ]
@@ -227,29 +227,29 @@
       "name": "統一",
       "group": "食品消費",
       "status": "ok",
-      "last_date": "2026-12-28",
+      "last_date": "2026-12-29",
       "last_close": 76.9,
-      "daily_chg_pct": -0.13,
+      "daily_chg_pct": 0.0,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 81.1,
           "low": 71.64,
           "return_pct": 5.64,
           "percentile": 55.6,
-          "ann_vol_pct": 20.06,
+          "ann_vol_pct": 19.98,
           "mdd_pct": -7.52,
           "from_high_pct": -5.18
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 81.1,
           "low": 66.06,
           "return_pct": 0.46,
           "percentile": 72.1,
-          "ann_vol_pct": 19.46,
+          "ann_vol_pct": 19.42,
           "mdd_pct": -13.69,
           "from_high_pct": -5.18
         },
@@ -265,7 +265,7 @@
           "tone": "negative"
         },
         {
-          "text": "夏普中性 0.35",
+          "text": "夏普中性 0.34",
           "tone": "neutral"
         },
         {
@@ -283,31 +283,31 @@
       "name": "元大美債20年",
       "group": "債券ETF",
       "status": "ok",
-      "last_date": "2026-12-28",
-      "last_close": 26.25,
-      "daily_chg_pct": -0.15,
+      "last_date": "2026-12-29",
+      "last_close": 26.08,
+      "daily_chg_pct": -0.65,
       "comparison": {
         "6M": {
-          "days": 125,
+          "days": 126,
           "start_date": "2026-06-29",
           "high": 26.93,
           "low": 24.04,
-          "return_pct": -2.31,
-          "percentile": 76.5,
-          "ann_vol_pct": 11.3,
+          "return_pct": -2.94,
+          "percentile": 70.6,
+          "ann_vol_pct": 11.29,
           "mdd_pct": -10.52,
-          "from_high_pct": -2.53
+          "from_high_pct": -3.16
         },
         "1Y": {
-          "days": 242,
+          "days": 243,
           "start_date": "2025-12-29",
           "high": 27.12,
           "low": 24.04,
-          "return_pct": 0.52,
-          "percentile": 71.8,
+          "return_pct": -0.13,
+          "percentile": 66.3,
           "ann_vol_pct": 10.33,
           "mdd_pct": -11.34,
-          "from_high_pct": -3.19
+          "from_high_pct": -3.82
         },
         "vol_ratio_6m_1y": 1.09,
         "vol_status": {
@@ -321,8 +321,8 @@
           "tone": "neutral"
         },
         {
-          "text": "夏普中性 0.02",
-          "tone": "neutral"
+          "text": "風險報酬偏弱 -0.02",
+          "tone": "negative"
         },
         {
           "text": "分佈結構穩定",
@@ -337,9 +337,9 @@
   ],
   "correlation": {
     "available": true,
-    "as_of": "2026-12-28",
-    "days_6m": 125,
-    "days_1y": 242,
+    "as_of": "2026-12-29",
+    "days_6m": 126,
+    "days_1y": 243,
     "assets": [
       {
         "symbol": "0050.TW",
@@ -375,35 +375,35 @@
     "matrix_6m": [
       [
         1.0,
-        0.93,
-        0.816,
-        0.713,
+        0.929,
+        0.817,
+        0.715,
         -0.022,
-        -0.181
+        -0.186
       ],
       [
-        0.93,
+        0.929,
         1.0,
-        0.744,
-        0.559,
+        0.743,
+        0.557,
         0.021,
-        -0.173
+        -0.175
       ],
       [
-        0.816,
-        0.744,
+        0.817,
+        0.743,
         1.0,
-        0.632,
+        0.636,
         -0.042,
-        -0.023
+        -0.03
       ],
       [
-        0.713,
-        0.559,
-        0.632,
+        0.715,
+        0.557,
+        0.636,
         1.0,
         -0.092,
-        -0.12
+        -0.131
       ],
       [
         -0.022,
@@ -414,10 +414,10 @@
         0.195
       ],
       [
-        -0.181,
-        -0.173,
-        -0.023,
-        -0.12,
+        -0.186,
+        -0.175,
+        -0.03,
+        -0.131,
         0.195,
         1.0
       ]
@@ -426,34 +426,34 @@
       [
         1.0,
         0.923,
-        0.769,
-        0.605,
+        0.77,
+        0.607,
         0.003,
-        -0.091
+        -0.094
       ],
       [
         0.923,
         1.0,
         0.667,
-        0.482,
+        0.481,
         0.022,
-        -0.082
+        -0.083
       ],
       [
-        0.769,
+        0.77,
         0.667,
         1.0,
-        0.545,
+        0.547,
         0.047,
-        0.007
+        0.003
       ],
       [
-        0.605,
-        0.482,
-        0.545,
+        0.607,
+        0.481,
+        0.547,
         1.0,
         -0.061,
-        -0.011
+        -0.017
       ],
       [
         0.003,
@@ -464,10 +464,10 @@
         0.141
       ],
       [
-        -0.091,
-        -0.082,
-        0.007,
-        -0.011,
+        -0.094,
+        -0.083,
+        0.003,
+        -0.017,
         0.141,
         1.0
       ]
@@ -475,35 +475,35 @@
     "matrix_delta": [
       [
         0.0,
-        0.007,
+        0.006,
         0.047,
         0.108,
         -0.025,
-        -0.09
+        -0.092
       ],
       [
-        0.007,
+        0.006,
         0.0,
-        0.077,
-        0.077,
+        0.076,
+        0.076,
         -0.001,
-        -0.091
+        -0.092
       ],
       [
         0.047,
-        0.077,
+        0.076,
         0.0,
-        0.087,
+        0.089,
         -0.089,
-        -0.03
+        -0.033
       ],
       [
         0.108,
-        0.077,
-        0.087,
+        0.076,
+        0.089,
         0.0,
         -0.031,
-        -0.109
+        -0.114
       ],
       [
         -0.025,
@@ -514,10 +514,10 @@
         0.054
       ],
       [
-        -0.09,
-        -0.091,
-        -0.03,
-        -0.109,
+        -0.092,
+        -0.092,
+        -0.033,
+        -0.114,
         0.054,
         0.0
       ]
@@ -529,9 +529,9 @@
         "a_name": "元大台灣50",
         "b": "00679B.TWO",
         "b_name": "元大美債20年",
-        "corr_6m": -0.181,
-        "corr_1y": -0.091,
-        "delta": -0.09,
+        "corr_6m": -0.186,
+        "corr_1y": -0.094,
+        "delta": -0.092,
         "status_6m": {
           "label": "低相關分散",
           "tone": "neutral"
@@ -547,9 +547,9 @@
         "a_name": "台積電",
         "b": "00679B.TWO",
         "b_name": "元大美債20年",
-        "corr_6m": -0.173,
-        "corr_1y": -0.082,
-        "delta": -0.091,
+        "corr_6m": -0.175,
+        "corr_1y": -0.083,
+        "delta": -0.092,
         "status_6m": {
           "label": "低相關分散",
           "tone": "neutral"
@@ -565,9 +565,9 @@
         "a_name": "元大台灣50",
         "b": "2330.TW",
         "b_name": "台積電",
-        "corr_6m": 0.93,
+        "corr_6m": 0.929,
         "corr_1y": 0.923,
-        "delta": 0.007,
+        "delta": 0.006,
         "status_6m": {
           "label": "高度同向連動",
           "tone": "negative"
@@ -584,36 +584,36 @@
         "a_name": "元大台灣50",
         "b": "2330.TW",
         "b_name": "台積電",
-        "corr_6m": 0.93,
+        "corr_6m": 0.929,
         "corr_1y": 0.923,
-        "delta": 0.007
+        "delta": 0.006
       },
       "lowest_6m": {
         "a": "0050.TW",
         "a_name": "元大台灣50",
         "b": "00679B.TWO",
         "b_name": "元大美債20年",
-        "corr_6m": -0.181,
-        "corr_1y": -0.091,
-        "delta": -0.09
+        "corr_6m": -0.186,
+        "corr_1y": -0.094,
+        "delta": -0.092
       },
       "highest_1y": {
         "a": "0050.TW",
         "a_name": "元大台灣50",
         "b": "2330.TW",
         "b_name": "台積電",
-        "corr_6m": 0.93,
+        "corr_6m": 0.929,
         "corr_1y": 0.923,
-        "delta": 0.007
+        "delta": 0.006
       },
       "lowest_1y": {
         "a": "0050.TW",
         "a_name": "元大台灣50",
         "b": "00679B.TWO",
         "b_name": "元大美債20年",
-        "corr_6m": -0.181,
-        "corr_1y": -0.091,
-        "delta": -0.09
+        "corr_6m": -0.186,
+        "corr_1y": -0.094,
+        "delta": -0.092
       }
     }
   }
