@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>二十四節氣歷年每週分析｜Stock Pulse Board</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FACC15' stroke='%2318181B' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23FF5C00' stroke='%2318181B' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --ink: #18181B;
+      --accent: #FF5C00;
+      --blue: #2563EB;
+      --yellow: #FACC15;
+      --up: #E11D48;
+      --down: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", sans-serif;
+      padding: 28px 20px 60px;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      border-bottom: 3px solid var(--ink); padding-bottom: 16px; margin-bottom: 24px; gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.9rem; font-weight: 900; letter-spacing: -0.5px; }
+    h1 span { background: var(--yellow); padding: 2px 10px; border: 2px solid var(--ink); margin-right: 8px; }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .nav-btn {
+      display: inline-block; padding: 6px 12px; font-size: 0.85rem; font-weight: 900;
+      border: 2px solid var(--ink); background: #FFFFFF; color: var(--ink);
+      text-decoration: none; box-shadow: 3px 3px 0 var(--ink);
+    }
+    .nav-btn:hover { background: var(--yellow); }
+    .meta { font-family: "JetBrains Mono", monospace; font-size: 0.82rem; }
+    .card {
+      background: var(--card); border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink); padding: 18px; margin-bottom: 24px;
+    }
+    .diag-bar {
+      padding: 8px 12px; margin-bottom: 14px; font-size: 0.86rem; font-weight: 700;
+      border: 2px solid var(--ink); background: #FEF08A;
+    }
+    .diag-bar.ok { background: #DCFCE7; }
+    .diag-bar.err { background: #FFE4E6; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1.5px solid #E4E4E7; white-space: nowrap; }
+    th { background: #F4F4F5; border-bottom: 2px solid var(--ink); font-weight: 900; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #FEF08A; }
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tbody tr.clickable:hover { background: #FFF7ED; }
+    tbody tr.selected { background: #FEF08A; }
+    .mono { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+    .num { text-align: right; font-family: "JetBrains Mono", monospace; font-weight: 700; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .pill {
+      display: inline-block; padding: 3px 9px; font-size: 0.78rem; font-weight: 700;
+      border: 1.5px solid var(--ink); background: #F4F4F5; color: var(--ink);
+      text-decoration: none; font-family: inherit;
+    }
+    .pill.positive { background: #DCFCE7; }
+    .pill.negative { background: #FFE4E6; }
+    .pill.warning { background: #FEF08A; }
+    .pill.btn { cursor: pointer; background: #FFFFFF; padding: 5px 11px; }
+    .pill.btn:hover { background: var(--yellow); }
+    .pill.btn.active { background: var(--accent); color: #FFFFFF; }
+    .controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 12px; border: 2px solid var(--ink); background: #FFF7ED; margin-bottom: 14px;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ctrl-label { font-size: 0.84rem; font-weight: 900; }
+    select {
+      padding: 4px 8px; border: 1.5px solid var(--ink); background: #FFFFFF;
+      font-family: "JetBrains Mono", "Noto Sans TC", sans-serif; font-weight: 700; font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .toggle-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border: 1.5px solid var(--ink); background: #FFFFFF; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .toggle-chip input { margin: 0; accent-color: var(--accent); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi-card {
+      border: 2px solid var(--ink); background: #FAF8F5; padding: 12px;
+      border-top-width: 5px;
+    }
+    .kpi-card.best { border-top-color: var(--up); }
+    .kpi-card.worst { border-top-color: var(--down); }
+    .kpi-card.win { border-top-color: var(--blue); }
+    .kpi-card.cnt { border-top-color: var(--accent); }
+    .kpi-title { font-size: 0.78rem; font-weight: 900; color: #52525B; margin-bottom: 4px; }
+    .kpi-main { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; }
+    .kpi-sub { font-size: 0.8rem; font-family: "JetBrains Mono", "Noto Sans TC", sans-serif; }
+    .chart-box {
+      border: 2px solid var(--ink); background: #FFFFFF; padding: 14px; margin-bottom: 18px;
+    }
+    .chart-box h3 { margin: 0 0 10px; font-size: 1rem; }
+    .canvas-wrap { position: relative; height: 340px; }
+    .scroll-table { overflow-x: auto; max-height: 460px; overflow-y: auto; border: 1.5px solid var(--ink); }
+    .scroll-table thead th { position: sticky; top: 0; z-index: 2; }
+    .heat-table th, .heat-table td { text-align: center; padding: 7px 8px; border: 1px solid #D4D4D8; font-size: 0.8rem; }
+    .heat-table th:first-child, .heat-table td:first-child {
+      text-align: left; position: sticky; left: 0; background: #FAF8F5; z-index: 1; font-weight: 900;
+    }
+    .heat-table thead th:first-child { z-index: 3; background: #F4F4F5; }
+    .note {
+      font-size: 0.8rem; color: #3F3F46; background: #F4F4F5;
+      border-left: 4px solid var(--ink); padding: 8px 12px; margin-top: 12px; line-height: 1.5;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><span>SOLAR</span>二十四節氣歷年每週分析</h1>
+      </div>
+      <div class="header-right">
+        <a class="nav-btn" href="./index.html">← 返回量化總表</a>
+        <div class="meta" id="updated-at">資料載入中...</div>
+      </div>
+    </header>
+
+    <div id="global-alert" class="diag-bar err hidden"></div>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px;font-size:1.15rem;">全標的節氣亮點總覽（點擊列展開歷年分析）</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>標的</th>
+              <th>群組</th>
+              <th>資料區間</th>
+              <th>最新節氣週</th>
+              <th>歷史最強節氣週</th>
+              <th>歷史最弱節氣週</th>
+              <th>CSV 下載</th>
+            </tr>
+          </thead>
+          <tbody id="overview-body"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        統計口徑說明：節氣日期採公曆日期切分（未依交節時刻拆分盤中）；<strong>「節氣起算週」</strong>自該節氣起始日起每 7 個日曆日切為 W1（0–6 天）、W2（7–13 天）與 W3（若達 14 天以上）；週漲跌幅採用 <code>(本週最後收盤 ÷ 前週最後收盤 − 1)</code>，各年歸屬以節氣起始日之西元年標記。亮點摘要已排除樣本數 &lt; 3 或平均交易日 &lt; 2 天的殘週（完整數據仍保留於表格）。
+      </div>
+    </section>
+
+    <section id="detail-panel" class="card hidden">
+      <h2 id="detail-title" style="margin:0 0 12px;"></h2>
+
+      <div class="controls">
+        <div class="ctrl-group">
+          <span class="ctrl-label">切週模式：</span>
+          <button type="button" class="pill btn" id="mode-btn-term" onclick="switchMode('term')">節氣起算週 (W1/W2/W3)</button>
+          <button type="button" class="pill btn" id="mode-btn-iso" onclick="switchMode('iso')">自然週 (週一～週五)</button>
+          <span class="ctrl-label" style="margin-left:8px;">年份區間：</span>
+          <select id="year-from" onchange="recomputeAndRender()"></select>
+          <span>~</span>
+          <select id="year-to" onchange="recomputeAndRender()"></select>
+          <label class="toggle-chip">
+            <input type="checkbox" id="hide-short-week" onchange="recomputeAndRender()" />
+            <span>圖表隱藏殘週（平均 &lt; 2 交易日）</span>
+          </label>
+        </div>
+        <div class="ctrl-group">
+          <a class="pill btn" id="dl-summary" href="#" download>下載彙整 CSV</a>
+          <a class="pill btn" id="dl-matrix" href="#" download>下載矩陣 CSV</a>
+          <a class="pill btn" id="dl-detail" href="#" download>下載明細 CSV</a>
+        </div>
+      </div>
+
+      <div id="status-bar" class="diag-bar ok"></div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="chart-box">
+        <h3 id="chart-title">各節氣週跨年度平均漲跌幅（%）</h3>
+        <div class="canvas-wrap">
+          <canvas id="avg-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3 id="matrix-title">歷年熱力矩陣（紅漲綠跌）</h3>
+        <div class="scroll-table">
+          <table class="heat-table" id="matrix-table"></table>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>跨年度統計彙整表（點擊欄標題排序）</h3>
+        <div class="scroll-table">
+          <table>
+            <thead id="summary-thead"></thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-bottom:0;">
+        <div class="ctrl-group" style="justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;">歷年每週原始明細</h3>
+          <div class="ctrl-group">
+            <select id="filter-term" onchange="renderDetailRows()"></select>
+            <select id="filter-year" onchange="renderDetailRows()"></select>
+            <span class="meta" id="detail-count"></span>
+          </div>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr>
+                <th>年份</th>
+                <th>節氣</th>
+                <th>週次</th>
+                <th>起始日</th>
+                <th>結束日</th>
+                <th class="num">交易日數</th>
+                <th class="num">期初基準價</th>
+                <th class="num">期末收盤價</th>
+                <th class="num">漲跌幅(%)</th>
+              </tr>
+            </thead>
+            <tbody id="detail-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let indexData = null;
+    let currentStock = null;
+    let currentMode = "term";
+    let filteredDetail = [];
+    let currentSummary = [];
+    let sortCol = "default";
+    let sortDir = "asc";
+    let avgChart = null;
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtPct(v, d = 2) {
+      if (v === null || v === undefined || v === "" || !Number.isFinite(Number(v))) return "-";
+      const n = Number(v);
+      return (n > 0 ? `+${n.toFixed(d)}%` : `${n.toFixed(d)}%`);
+    }
+
+    function fmtNum(v, d = 2) {
+      if (v === null || v === undefined || v === "" || !Number.isFinite(Number(v))) return "-";
+      return Number(v).toFixed(d);
+    }
+
+    function clsChg(v) {
+      if (v === null || v === undefined || !Number.isFinite(Number(v))) return "";
+      return Number(v) > 0 ? "up" : (Number(v) < 0 ? "down" : "");
+    }
+
+    function heatStyle(v) {
+      if (v === null || v === undefined || !Number.isFinite(Number(v))) {
+        return "background:#F4F4F5;color:#71717A;";
+      }
+      const n = Number(v);
+      if (n === 0) return "background:#FFFFFF;color:#18181B;";
+      const alpha = Math.min(0.45, Math.max(0.08, (Math.abs(n) / 6) * 0.42)).toFixed(2);
+      return n > 0
+        ? `background:rgba(225,29,72,${alpha});color:#18181B;`
+        : `background:rgba(5,150,105,${alpha});color:#18181B;`;
+    }
+
+    function showAlert(msg) {
+      const box = document.getElementById("global-alert");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}（找不到 ${url.split("?")[0]}）`);
+      return await res.json();
+    }
+
+    window.addEventListener("error", (e) => showAlert("頁面執行錯誤：" + (e.message || "未知錯誤")));
+
+    function calcMedian(vals) {
+      if (!vals.length) return null;
+      const s = [...vals].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function calcStd(vals) {
+      if (vals.length < 2) return null;
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (vals.length - 1);
+      return Math.sqrt(variance);
+    }
+
+    function aggregateSummary(rows, mode) {
+      const map = new Map();
+      rows.forEach(r => {
+        const key = mode === "term" ? `${r["節氣序"]}_${r["週次序"]}` : `${r["節氣序"]}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            "節氣序": Number(r["節氣序"]),
+            "節氣": r["節氣"],
+            "週次序": mode === "term" ? Number(r["週次序"]) : 0,
+            "週次": mode === "term" ? r["週次"] : "自然週彙整",
+            rets: [],
+            days: [],
+          });
+        }
+        const ret = Number(r["漲跌幅(%)"]);
+        if (Number.isFinite(ret)) {
+          map.get(key).rets.push(ret);
+          map.get(key).days.push(Number(r["交易日數"]) || 0);
+        }
+      });
+
+      const out = [];
+      map.forEach(g => {
+        if (!g.rets.length) return;
+        const n = g.rets.length;
+        const avgRet = g.rets.reduce((a, b) => a + b, 0) / n;
+        const avgDays = g.days.reduce((a, b) => a + b, 0) / n;
+        const winRate = (g.rets.filter(v => v > 0).length / n) * 100;
+        const std = calcStd(g.rets);
+        out.push({
+          "節氣序": g["節氣序"],
+          "節氣": g["節氣"],
+          "週次序": g["週次序"],
+          "週次": g["週次"],
+          "樣本數": n,
+          "平均交易日數": Math.round(avgDays * 100) / 100,
+          "平均漲跌幅": Math.round(avgRet * 100) / 100,
+          "中位數": Math.round(calcMedian(g.rets) * 100) / 100,
+          "上漲勝率": Math.round(winRate * 100) / 100,
+          "最大漲幅": Math.round(Math.max(...g.rets) * 100) / 100,
+          "最大跌幅": Math.round(Math.min(...g.rets) * 100) / 100,
+          "標準差": std === null ? null : Math.round(std * 100) / 100,
+        });
+      });
+
+      out.sort((a, b) => (a["節氣序"] - b["節氣序"]) || (a["週次序"] - b["週次序"]));
+      return out;
+    }
+
+    async function init() {
+      const metaEl = document.getElementById("updated-at");
+      try {
+        indexData = await fetchJson(`./data/solar_terms/index.json?t=${Date.now()}`);
+        metaEl.textContent = `最後更新：${indexData.updated_at || "未知"}`;
+        currentMode = indexData.default_mode === "iso" ? "iso" : "term";
+
+        const stocks = indexData.stocks || [];
+        if (!stocks.length) {
+          showAlert("solar_terms/index.json 尚未包含標的資料，請檢查 config/stocks.json 與 GitHub Actions。");
+          return;
+        }
+        renderOverview(stocks);
+
+        const firstOk = stocks.find(s => s.status !== "error");
+        if (firstOk) loadStockSolar(firstOk.symbol, false);
+      } catch (err) {
+        metaEl.textContent = "載入失敗";
+        showAlert(`無法讀取節氣分析資料：${err.message}。請先推送 solar_term_weekly.py 並執行一次 GitHub Actions。`);
+      }
+    }
+
+    function renderOverview(stocks) {
+      const tbody = document.getElementById("overview-body");
+      tbody.innerHTML = stocks.map(s => {
+        if (s.status === "error") {
+          return `<tr><td class="mono">${esc(s.symbol)}</td><td colspan="6">分析失敗：${esc(s.error || "未知錯誤")}</td></tr>`;
+        }
+        const staleTag = s.status === "stale" ? ` <span class="pill warning">資料延遲</span>` : "";
+        const lt = s.latest_term;
+        const ltHtml = lt
+          ? `<span class="mono">${esc(lt.term)} ${esc(lt.week)}</span><br><small class="mono ${clsChg(lt.ret)}">${fmtPct(lt.ret)}</small> <small>(${lt.days}日)</small>`
+          : "-";
+        const bt = s.best_term;
+        const btHtml = bt
+          ? `<span class="mono">${esc(bt.label)}</span><br><small class="mono up">${fmtPct(bt.avg_ret)}</small> <small>勝率 ${fmtNum(bt.win_rate, 0)}%</small>`
+          : "-";
+        const wt = s.worst_term;
+        const wtHtml = wt
+          ? `<span class="mono">${esc(wt.label)}</span><br><small class="mono down">${fmtPct(wt.avg_ret)}</small> <small>勝率 ${fmtNum(wt.win_rate, 0)}%</small>`
+          : "-";
+        const symEnc = encodeURIComponent(s.symbol);
+        return `
+          <tr class="clickable" id="row-${esc(s.symbol)}" onclick="loadStockSolar('${esc(s.symbol)}', true)">
+            <td><div class="mono">${esc(s.symbol)}${staleTag}</div><small>${esc(s.name)}</small></td>
+            <td><span class="pill">${esc(s.group)}</span></td>
+            <td><span class="mono">${esc(s.start_date)}</span><br><small>至 ${esc(s.end_date)}（${s.year_count} 年）</small></td>
+            <td>${ltHtml}</td>
+            <td>${btHtml}</td>
+            <td>${wtHtml}</td>
+            <td onclick="event.stopPropagation()">
+              <a class="pill" href="./data/solar_terms/${symEnc}_summary.csv" download>彙整</a>
+              <a class="pill" href="./data/solar_terms/${symEnc}_matrix.csv" download>矩陣</a>
+              <a class="pill" href="./data/solar_terms/${symEnc}_detail.csv" download>明細</a>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function loadStockSolar(symbol, scroll = true) {
+      document.querySelectorAll("#overview-body tr").forEach(tr => tr.classList.remove("selected"));
+      const selRow = document.getElementById(`row-${symbol}`);
+      if (selRow) selRow.classList.add("selected");
+
+      const panel = document.getElementById("detail-panel");
+      panel.classList.remove("hidden");
+
+      try {
+        currentStock = await fetchJson(`./data/solar_terms/${encodeURIComponent(symbol)}.json?t=${Date.now()}`);
+      } catch (err) {
+        document.getElementById("status-bar").className = "diag-bar err";
+        document.getElementById("status-bar").textContent = `讀取 ${symbol}.json 失敗：${err.message}`;
+        return;
+      }
+
+      document.getElementById("detail-title").textContent = `${currentStock.symbol} ${currentStock.name}｜二十四節氣歷年每週分析`;
+      const symEnc = encodeURIComponent(currentStock.symbol);
+      document.getElementById("dl-summary").href = `./data/solar_terms/${symEnc}_summary.csv`;
+      document.getElementById("dl-matrix").href = `./data/solar_terms/${symEnc}_matrix.csv`;
+      document.getElementById("dl-detail").href = `./data/solar_terms/${symEnc}_detail.csv`;
+
+      const years = currentStock.years || [];
+      const fromSel = document.getElementById("year-from");
+      const toSel = document.getElementById("year-to");
+      fromSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+      toSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+      if (years.length) {
+        fromSel.value = years[0];
+        toSel.value = years[years.length - 1];
+      }
+
+      sortCol = "default";
+      sortDir = "asc";
+      updateModeButtons();
+      recomputeAndRender();
+
+      if (scroll) panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateModeButtons() {
+      document.getElementById("mode-btn-term").classList.toggle("active", currentMode === "term");
+      document.getElementById("mode-btn-iso").classList.toggle("active", currentMode === "iso");
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      updateModeButtons();
+      sortCol = "default";
+      sortDir = "asc";
+      recomputeAndRender();
+    }
+
+    function recomputeAndRender() {
+      if (!currentStock) return;
+      const modeObj = currentStock.modes[currentMode];
+      let yFrom = Number(document.getElementById("year-from").value);
+      let yTo = Number(document.getElementById("year-to").value);
+      if (yFrom > yTo) {
+        const tmp = yFrom; yFrom = yTo; yTo = tmp;
+        document.getElementById("year-from").value = yFrom;
+        document.getElementById("year-to").value = yTo;
+      }
+
+      filteredDetail = (modeObj.detail || []).filter(r => r["年份"] >= yFrom && r["年份"] <= yTo);
+      currentSummary = aggregateSummary(filteredDetail, currentMode);
+
+      const hideShort = document.getElementById("hide-short-week").checked;
+      const chartRows = hideShort
+        ? currentSummary.filter(r => (r["平均交易日數"] || 0) >= 2.0)
+        : currentSummary;
+
+      document.getElementById("status-bar").className = "diag-bar ok";
+      document.getElementById("status-bar").textContent =
+        `資料來源：${currentStock.data_origin}（${currentStock.start_date} ~ ${currentStock.end_date}，共 ${currentStock.trading_days} 交易日）｜目前篩選：${yFrom}–${yTo} 年，共 ${filteredDetail.length} 筆週樣本。`;
+
+      renderKpis(currentSummary, filteredDetail.length);
+      renderBarChart(chartRows);
+      renderMatrix(filteredDetail, currentSummary, hideShort);
+      renderSummaryTable();
+      populateDetailFilters(filteredDetail);
+      renderDetailRows();
+    }
+
+    function renderKpis(summary, totalSamples) {
+      const valid = summary.filter(r => r["樣本數"] >= 3 && (currentMode !== "term" || r["平均交易日數"] >= 2));
+      const pool = valid.length ? valid : summary;
+      const best = pool.length ? pool.reduce((a, b) => (b["平均漲跌幅"] > a["平均漲跌幅"] ? b : a)) : null;
+      const worst = pool.length ? pool.reduce((a, b) => (b["平均漲跌幅"] < a["平均漲跌幅"] ? b : a)) : null;
+      const topWin = pool.length ? pool.reduce((a, b) => (b["上漲勝率"] > a["上漲勝率"] ? b : a)) : null;
+      const lbl = (r) => currentMode === "term" ? `${r["節氣"]} ${r["週次"]}` : r["節氣"];
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi-card best">
+          <div class="kpi-title">平均漲幅最強節氣週</div>
+          <div class="kpi-main">${best ? esc(lbl(best)) : "-"}</div>
+          <div class="kpi-sub">${best ? `<span class="up">${fmtPct(best["平均漲跌幅"])}</span>｜勝率 ${fmtNum(best["上漲勝率"], 0)}%｜n=${best["樣本數"]}` : "-"}</div>
+        </div>
+        <div class="kpi-card worst">
+          <div class="kpi-title">平均跌幅最弱節氣週</div>
+          <div class="kpi-main">${worst ? esc(lbl(worst)) : "-"}</div>
+          <div class="kpi-sub">${worst ? `<span class="down">${fmtPct(worst["平均漲跌幅"])}</span>｜勝率 ${fmtNum(worst["上漲勝率"], 0)}%｜n=${worst["樣本數"]}` : "-"}</div>
+        </div>
+        <div class="kpi-card win">
+          <div class="kpi-title">上漲勝率最高節氣週</div>
+          <div class="kpi-main">${topWin ? esc(lbl(topWin)) : "-"}</div>
+          <div class="kpi-sub">${topWin ? `勝率 ${fmtNum(topWin["上漲勝率"], 1)}%｜平均 ${fmtPct(topWin["平均漲跌幅"])}｜n=${topWin["樣本數"]}` : "-"}</div>
+        </div>
+        <div class="kpi-card cnt">
+          <div class="kpi-title">目前區間總樣本數</div>
+          <div class="kpi-main mono">${totalSamples} 週</div>
+          <div class="kpi-sub">${currentMode === "term" ? "依節氣日起算每 7 日" : "依週一～週五首日節氣歸類"}</div>
+        </div>
+      `;
+    }
+
+    function renderBarChart(rows) {
+      if (typeof Chart === "undefined") return;
+      document.getElementById("chart-title").textContent =
+        currentMode === "term"
+          ? "各節氣起算週（W1/W2/W3）跨年度平均漲跌幅（%）"
+          : "各節氣自然週跨年度平均單週漲跌幅（%）";
+
+      const labels = rows.map(r => currentMode === "term" ? `${r["節氣"]} ${r["週次"]}` : r["節氣"]);
+      const data = rows.map(r => r["平均漲跌幅"]);
+      const bg = data.map(v => v >= 0 ? "rgba(225, 29, 72, 0.82)" : "rgba(5, 150, 105, 0.82)");
+
+      const ctx = document.getElementById("avg-chart").getContext("2d");
+      if (avgChart) avgChart.destroy();
+      avgChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "平均漲跌幅 (%)",
+            data,
+            backgroundColor: bg,
+            borderColor: "#18181B",
+            borderWidth: 1,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterBody: (items) => {
+                  const r = rows[items[0].dataIndex];
+                  return [
+                    `中位數：${fmtPct(r["中位數"])}`,
+                    `上漲勝率：${fmtNum(r["上漲勝率"], 1)}%`,
+                    `樣本數：${r["樣本數"]}（平均 ${fmtNum(r["平均交易日數"], 1)} 交易日）`,
+                  ];
+                },
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { maxRotation: 65, minRotation: 30, font: { size: 11, weight: "bold" } } },
+            y: {
+              grid: { color: (c) => (c.tick && c.tick.value === 0 ? "#18181B" : "#E4E4E7") },
+              ticks: { callback: (v) => `${v}%` },
+            },
+          },
+        },
+      });
+    }
+
+    function renderMatrix(detailRows, summaryRows, hideShort) {
+      document.getElementById("matrix-title").textContent =
+        currentMode === "term"
+          ? "歷年節氣起算週熱力矩陣（單位：%，紅漲綠跌）"
+          : "歷年節氣自然週平均單週漲跌幅矩陣（單位：%，紅漲綠跌）";
+
+      const years = [...new Set(detailRows.map(r => r["年份"]))].sort((a, b) => a - b);
+      const cellMap = new Map();
+      detailRows.forEach(r => {
+        const rk = currentMode === "term" ? `${r["節氣序"]}_${r["週次序"]}` : `${r["節氣序"]}`;
+        const key = `${rk}|${r["年份"]}`;
+        if (!cellMap.has(key)) cellMap.set(key, []);
+        cellMap.get(key).push(Number(r["漲跌幅(%)"]));
+      });
+
+      const showRows = hideShort
+        ? summaryRows.filter(r => (r["平均交易日數"] || 0) >= 2.0)
+        : summaryRows;
+
+      const thead = `<thead><tr><th>節氣 / 週次</th>${years.map(y => `<th>${y}</th>`).join("")}<th>平均</th><th>勝率</th></tr></thead>`;
+      const bodyRows = showRows.map(r => {
+        const rk = currentMode === "term" ? `${r["節氣序"]}_${r["週次序"]}` : `${r["節氣序"]}`;
+        const lbl = currentMode === "term" ? `${r["節氣"]} ${r["週次"]}` : r["節氣"];
+        const tds = years.map(y => {
+          const arr = cellMap.get(`${rk}|${y}`);
+          const val = arr && arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+          return `<td class="mono" style="${heatStyle(val)}">${val === null ? "-" : (val > 0 ? `+${val.toFixed(1)}` : val.toFixed(1))}</td>`;
+        }).join("");
+        return `<tr><td>${esc(lbl)}</td>${tds}<td class="mono" style="${heatStyle(r["平均漲跌幅"])}">${fmtPct(r["平均漲跌幅"], 1)}</td><td class="mono">${fmtNum(r["上漲勝率"], 0)}%</td></tr>`;
+      }).join("");
+
+      document.getElementById("matrix-table").innerHTML = `${thead}<tbody>${bodyRows}</tbody>`;
+    }
+
+    function sortSummary(col) {
+      if (sortCol === col) {
+        sortDir = sortDir === "asc" ? "desc" : "asc";
+      } else {
+        sortCol = col;
+        sortDir = col === "default" ? "asc" : "desc";
+      }
+      renderSummaryTable();
+    }
+
+    function renderSummaryTable() {
+      const cols = [
+        { k: "default", t: "節氣", align: "" },
+        { k: "週次", t: "週次", align: "" },
+        { k: "樣本數", t: "樣本數", align: "num" },
+        { k: "平均交易日數", t: "平均交易日", align: "num" },
+        { k: "平均漲跌幅", t: "平均漲跌幅", align: "num" },
+        { k: "中位數", t: "中位數", align: "num" },
+        { k: "上漲勝率", t: "上漲勝率", align: "num" },
+        { k: "最大漲幅", t: "最大漲幅", align: "num" },
+        { k: "最大跌幅", t: "最大跌幅", align: "num" },
+        { k: "標準差", t: "標準差", align: "num" },
+      ];
+      document.getElementById("summary-thead").innerHTML = `<tr>${
+        cols.map(c => {
+          const arrow = sortCol === c.k ? (sortDir === "asc" ? " ▲" : " ▼") : "";
+          return `<th class="sortable ${c.align}" onclick="sortSummary('${c.k}')">${c.t}${arrow}</th>`;
+        }).join("")
+      }</tr>`;
+
+      const rows = [...currentSummary].sort((a, b) => {
+        if (sortCol === "default") {
+          const cmp = (a["節氣序"] - b["節氣序"]) || (a["週次序"] - b["週次序"]);
+          return sortDir === "asc" ? cmp : -cmp;
+        }
+        const va = a[sortCol], vb = b[sortCol];
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (typeof va === "string") {
+          return sortDir === "asc" ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return sortDir === "asc" ? va - vb : vb - va;
+      });
+
+      document.getElementById("summary-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono">${esc(r["節氣"])}</td>
+          <td class="mono">${esc(r["週次"])}</td>
+          <td class="num">${r["樣本數"]}</td>
+          <td class="num">${fmtNum(r["平均交易日數"], 1)}</td>
+          <td class="num ${clsChg(r["平均漲跌幅"])}">${fmtPct(r["平均漲跌幅"])}</td>
+          <td class="num ${clsChg(r["中位數"])}">${fmtPct(r["中位數"])}</td>
+          <td class="num">${fmtNum(r["上漲勝率"], 1)}%</td>
+          <td class="num ${clsChg(r["最大漲幅"])}">${fmtPct(r["最大漲幅"])}</td>
+          <td class="num ${clsChg(r["最大跌幅"])}">${fmtPct(r["最大跌幅"])}</td>
+          <td class="num">${fmtNum(r["標準差"], 2)}%</td>
+        </tr>`).join("");
+    }
+
+    function populateDetailFilters(rows) {
+      const termSel = document.getElementById("filter-term");
+      const yearSel = document.getElementById("filter-year");
+      const prevTerm = termSel.value;
+      const prevYear = yearSel.value;
+
+      const terms = [...new Map(rows.map(r => [r["節氣"], r["節氣序"]])).entries()]
+        .sort((a, b) => a[1] - b[1])
+        .map(e => e[0]);
+      const years = [...new Set(rows.map(r => r["年份"]))].sort((a, b) => b - a);
+
+      termSel.innerHTML = `<option value="">全部節氣</option>` + terms.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      yearSel.innerHTML = `<option value="">全部年份</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+      if (terms.includes(prevTerm)) termSel.value = prevTerm;
+      if (years.map(String).includes(prevYear)) yearSel.value = prevYear;
+    }
+
+    function renderDetailRows() {
+      const tVal = document.getElementById("filter-term").value;
+      const yVal = document.getElementById("filter-year").value;
+      const rows = filteredDetail
+        .filter(r => (!tVal || r["節氣"] === tVal) && (!yVal || String(r["年份"]) === yVal))
+        .slice()
+        .reverse();
+
+      document.getElementById("detail-count").textContent = `顯示 ${rows.length} 筆`;
+      document.getElementById("detail-tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono">${r["年份"]}</td>
+          <td class="mono">${esc(r["節氣"])}</td>
+          <td class="mono">${esc(r["週次"])}</td>
+          <td class="mono">${esc(r["起始日"])}</td>
+          <td class="mono">${esc(r["結束日"])}</td>
+          <td class="num">${r["交易日數"]}</td>
+          <td class="num">${fmtNum(r["期初基準價"], 2)}</td>
+          <td class="num">${fmtNum(r["期末收盤價"], 2)}</td>
+          <td class="num ${clsChg(r["漲跌幅(%)"])}">${fmtPct(r["漲跌幅(%)"])}</td>
+        </tr>`).join("");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
