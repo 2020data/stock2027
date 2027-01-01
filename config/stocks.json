@@ -3,6 +3,8 @@
     "color_mode": "TW",
     "risk_free_rate": 0.015,
     "history_period": "2y"
+    "solar_term_period": "10y",
+    "solar_term_week_mode": "term"
   },
   "watchlist": [
     {
