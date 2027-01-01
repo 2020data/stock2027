@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 21:30:43 (UTC+8)",
+  "updated_at": "2027-01-01 21:53:32 (UTC+8)",
   "default_mode": "term",
   "period": "10y",
   "stocks": [
@@ -7,43 +7,217 @@
       "symbol": "0050.TW",
       "name": "元大台灣50",
       "group": "指數核心",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-03",
+      "end_date": "2026-12-31",
+      "year_count": 11,
+      "trading_days": 2429,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": 2.03
+      },
+      "best_term": {
+        "label": "春分 W1",
+        "avg_ret": 2.23,
+        "median_ret": 1.36,
+        "win_rate": 70.0,
+        "samples": 10,
+        "avg_days": 5.0
+      },
+      "worst_term": {
+        "label": "雨水 W2",
+        "avg_ret": -1.11,
+        "median_ret": -0.8,
+        "win_rate": 10.0,
+        "samples": 10,
+        "avg_days": 3.7
+      }
     },
     {
       "symbol": "2330.TW",
       "name": "台積電",
       "group": "半導體權值",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-03",
+      "end_date": "2026-12-31",
+      "year_count": 11,
+      "trading_days": 2428,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": 1.98
+      },
+      "best_term": {
+        "label": "小暑 W1",
+        "avg_ret": 3.38,
+        "median_ret": 3.42,
+        "win_rate": 90.0,
+        "samples": 10,
+        "avg_days": 4.9
+      },
+      "worst_term": {
+        "label": "雨水 W2",
+        "avg_ret": -1.59,
+        "median_ret": -1.44,
+        "win_rate": 10.0,
+        "samples": 10,
+        "avg_days": 3.7
+      }
     },
     {
       "symbol": "2317.TW",
       "name": "鴻海",
       "group": "電子代工",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-03",
+      "end_date": "2026-12-31",
+      "year_count": 11,
+      "trading_days": 2428,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": 0.93
+      },
+      "best_term": {
+        "label": "小滿 W2",
+        "avg_ret": 3.18,
+        "median_ret": 2.08,
+        "win_rate": 80.0,
+        "samples": 10,
+        "avg_days": 4.6
+      },
+      "worst_term": {
+        "label": "立冬 W2",
+        "avg_ret": -2.47,
+        "median_ret": -2.54,
+        "win_rate": 40.0,
+        "samples": 10,
+        "avg_days": 5.0
+      }
     },
     {
       "symbol": "8299.TWO",
       "name": "群聯",
       "group": "記憶體控制IC",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-03",
+      "end_date": "2026-12-31",
+      "year_count": 11,
+      "trading_days": 2428,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": -7.23
+      },
+      "best_term": {
+        "label": "冬至 W1",
+        "avg_ret": 5.78,
+        "median_ret": 4.82,
+        "win_rate": 90.0,
+        "samples": 10,
+        "avg_days": 4.8
+      },
+      "worst_term": {
+        "label": "秋分 W1",
+        "avg_ret": -3.53,
+        "median_ret": -3.93,
+        "win_rate": 20.0,
+        "samples": 10,
+        "avg_days": 4.5
+      }
     },
     {
       "symbol": "1216.TW",
       "name": "統一",
       "group": "食品消費",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-03",
+      "end_date": "2026-12-31",
+      "year_count": 11,
+      "trading_days": 2428,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": 1.26
+      },
+      "best_term": {
+        "label": "立夏 W1",
+        "avg_ret": 2.3,
+        "median_ret": 2.59,
+        "win_rate": 80.0,
+        "samples": 10,
+        "avg_days": 5.0
+      },
+      "worst_term": {
+        "label": "秋分 W2",
+        "avg_ret": -1.68,
+        "median_ret": -1.7,
+        "win_rate": 10.0,
+        "samples": 10,
+        "avg_days": 4.3
+      }
     },
     {
       "symbol": "00679B.TWO",
       "name": "元大美債20年",
       "group": "債券ETF",
-      "status": "error",
-      "error": "'Series' object has no attribute 'days'"
+      "status": "ok",
+      "data_origin": "yfinance (10y)",
+      "start_date": "2017-01-11",
+      "end_date": "2026-12-31",
+      "year_count": 10,
+      "trading_days": 2422,
+      "latest_term": {
+        "year": 2026,
+        "term": "大寒",
+        "week": "W3",
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "days": 1,
+        "ret": -1.06
+      },
+      "best_term": {
+        "label": "春分 W1",
+        "avg_ret": 1.69,
+        "median_ret": 0.53,
+        "win_rate": 60.0,
+        "samples": 10,
+        "avg_days": 5.0
+      },
+      "worst_term": {
+        "label": "驚蟄 W2",
+        "avg_ret": -1.31,
+        "median_ret": -0.62,
+        "win_rate": 30.0,
+        "samples": 10,
+        "avg_days": 5.0
+      }
     }
   ]
 }
