@@ -125,7 +125,7 @@ def calc_solar_term_weekly(df: pd.DataFrame, week_mode: str = "term") -> tuple[p
     work["term_year"] = work["term_start"].dt.year
 
     if week_mode == "term":
-        day_offset = (work.index - work["term_start"]).days
+        day_offset = (work.index - work["term_start"]).dt.days
         work["week_num"] = (day_offset // 7) + 1
         work["week_label"] = "W" + work["week_num"].astype(str)
         group_cols = ["term_year", "term_name", "week_num", "week_label"]
